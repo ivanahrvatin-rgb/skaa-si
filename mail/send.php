@@ -1,6 +1,6 @@
 <?php
 /**
- * SKAA 2027 – mail relay  (version 1.1, 2 December 2026 – tries localhost when the mail host is not reachable)
+ * SKAA 2027 – mail relay  (version 1.2, 2 December 2026 – tries localhost when the mail host is not reachable; check reports the config state)
  * ------------------------------------------------------------------
  * Sends the automatic e-mails of the registration and abstract sheets
  * (Google Apps Script → this script → the mail server of skaa.si) from the
@@ -38,7 +38,7 @@ declare(strict_types=1);
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-const RELAY_VERSION = '1.1';
+const RELAY_VERSION = '1.2';
 const MAX_BODY_BYTES = 25 * 1024 * 1024;   // whole request (attachments included)
 
 header('Content-Type: application/json; charset=utf-8');
@@ -281,7 +281,11 @@ function saveToSent(array $candidates, array $imap, array $acc, string $mime): a
 
 $action = (string)($req['action'] ?? 'send');
 if ($action === 'check') {
-  $res = ['ok' => true, 'relay' => RELAY_VERSION, 'php' => PHP_VERSION, 'account' => $accountKey, 'from' => $fromName . ' <' . $fromAddress . '>', 'smtp' => '', 'imap' => '', 'log' => ''];
+  $pw = (string)$acc['password'];
+  $pwInfo = $pw === '' ? 'EMPTY' : (stripos($pw, 'PASSWORD-OF') !== false ? 'STILL THE PLACEHOLDER from config.example.php' : strlen($pw) . ' characters' . ($pw !== trim($pw) ? ', WITH SPACES at the start or end' : ''));
+  $res = ['ok' => true, 'relay' => RELAY_VERSION, 'php' => PHP_VERSION, 'account' => $accountKey, 'from' => $fromName . ' <' . $fromAddress . '>',
+    'config' => basename(dirname((string)$cfg['_file'])) . '/config.php saved ' . date('Y-m-d H:i:s', (int)filemtime((string)$cfg['_file'])) . ' – user ' . $acc['user'] . ', password: ' . $pwInfo,
+    'smtp' => '', 'imap' => '', 'log' => ''];
   try {
     [$m, $via, $attempts] = connectMailer($smtpCandidates, $acc);
     $m->smtpClose();
