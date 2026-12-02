@@ -337,7 +337,7 @@ footer .mail{color:#aee7ee;user-select:all}
         <a class="reg-btn abs-btn" href="abstracts.html" aria-haspopup="true">Abstracts</a>
         <ul class="sub" aria-label="Abstracts">
           <li><a href="abstracts.html">Submission guidelines</a></li>
-          <li><span class="sub-soon">Submit an abstract – opens shortly</span></li>
+          <li><a href="submission.html">Submit an abstract</a></li>
         </ul>
       </div>
       <a class="reg-btn" href="registration.html">Registration</a>
@@ -352,13 +352,7 @@ footer .mail{color:#aee7ee;user-select:all}
       <p>Registration is open until 31 October 2027 or until all places are taken and is processed first come, first served; your place is reserved until the payment due date. Fields marked <span class="req">*</span> are required.</p>
     </div>
     <div class="form-grid">
-      <div class="closed" id="regClosed">
-        <span class="eyebrow">Not open yet</span>
-        <h3>Registration will open shortly</h3>
-        <p>Registration for SKAA 2027 is not open yet. The registration fees, payment terms and deadlines are already published on the registration information page – please check back shortly. For group bookings or questions write to <a href="mailto:info@skaa.si">info@skaa.si</a>.</p>
-        <a class="btn" href="registration.html">Registration information</a>
-      </div>
-      <form id="regForm" class="regcard" novalidate hidden>
+      <form id="regForm" class="regcard" novalidate>
         <h3 class="fh">Participant</h3>
         <div class="stack">
           <label class="vh" for="r-first">Name</label><input type="text" id="r-first" name="first_name" placeholder="Name *" required autocomplete="given-name">
@@ -501,7 +495,7 @@ footer .mail{color:#aee7ee;user-select:all}
   var ENDPOINT='https://script.google.com/macros/s/AKfycby2M9U1oQ0nMHsv3pOxn_easjtazhsBsSEKI0ydWPaIOxIz0ueAFSYqJCJ87XTmUgtX/exec';
   document.getElementById('regForm').addEventListener('submit',function(e){
     e.preventDefault();
-    if(this.hidden) return;   /* form closed for now – remove the hidden attribute on the form and the #regClosed box to reopen */
+    if(this.hidden) return;   /* to close the form again: add the hidden attribute to the form and a notice box above it */
     var form=this; if(!validate(form)) return;
     var btn=form.querySelector('button[type=submit]');
     function showDone(){

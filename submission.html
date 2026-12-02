@@ -328,7 +328,7 @@ footer .mail{color:#aee7ee;user-select:all}
         <a class="reg-btn abs-btn" href="abstracts.html" aria-haspopup="true">Abstracts</a>
         <ul class="sub" aria-label="Abstracts">
           <li><a href="abstracts.html">Submission guidelines</a></li>
-          <li><span class="sub-soon">Submit an abstract – opens shortly</span></li>
+          <li><a href="submission.html">Submit an abstract</a></li>
         </ul>
       </div>
       <a class="reg-btn" href="registration.html">Registration</a>
@@ -343,13 +343,7 @@ footer .mail{color:#aee7ee;user-select:all}
       <p>Please read the <a href="abstracts.html">submission guidelines</a> before submitting. Poster abstracts only, in English, maximum 500 words. Submission deadline: <b>30 September 2027, 23:59 CET</b>.</p>
     </div>
     <div class="form-grid">
-      <div class="closed" id="absClosed">
-        <span class="eyebrow">Not open yet</span>
-        <h3>Abstract submission will open shortly</h3>
-        <p>The online submission form for the SKAA 2027 Poster Battles is not open yet. In the meantime, please prepare your abstract according to the submission guidelines (poster abstracts only, in English, maximum 500 words). Questions: <a href="mailto:abstracts@skaa.si">abstracts@skaa.si</a>.</p>
-        <a class="btn" href="abstracts.html">Submission guidelines</a>
-      </div>
-      <form id="absForm" novalidate hidden>
+      <form id="absForm" novalidate>
         <fieldset>
           <legend>Presenting author</legend>
           <div class="row2">
@@ -481,7 +475,7 @@ footer .mail{color:#aee7ee;user-select:all}
   }
   document.getElementById('absForm').addEventListener('submit',function(e){
     e.preventDefault();
-    if(this.hidden) return;   /* form closed for now – remove the hidden attribute on the form and the #absClosed box to reopen */
+    if(this.hidden) return;   /* to close the form again: add the hidden attribute to the form and a notice box above it */
     var form=this; if(!validate(form)) return;
     var btn=form.querySelector('button[type=submit]');
     var photo=document.getElementById('a-photo').files[0];
