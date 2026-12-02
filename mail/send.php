@@ -1,6 +1,6 @@
 <?php
 /**
- * SKAA 2027 – mail relay  (version 1.0, 26 November 2026)
+ * SKAA 2027 – mail relay  (version 1.1, 2 December 2026 – tries localhost when the mail host is not reachable)
  * ------------------------------------------------------------------
  * Sends the automatic e-mails of the registration and abstract sheets
  * (Google Apps Script → this script → the mail server of skaa.si) from the
@@ -38,7 +38,7 @@ declare(strict_types=1);
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-const RELAY_VERSION = '1.0';
+const RELAY_VERSION = '1.1';
 const MAX_BODY_BYTES = 25 * 1024 * 1024;   // whole request (attachments included)
 
 header('Content-Type: application/json; charset=utf-8');
@@ -101,6 +101,32 @@ $acc = $cfg['accounts'][$accountKey] ?? null;
 if (!$acc || empty($acc['user']) || !isset($acc['password'])) answer(['ok' => false, 'error' => 'Unknown account "' . $accountKey . '" (config.php → accounts).'], 400);
 $smtp = ($cfg['smtp'] ?? []) + ['host' => 'mail.skaa.si', 'port' => 465, 'secure' => 'ssl', 'verify' => true];
 $imap = ($cfg['imap'] ?? []) + ['host' => $smtp['host'], 'port' => 993, 'secure' => 'ssl', 'verify' => $smtp['verify'], 'sent' => ''];
+
+/* Shared hosting often does not let PHP connect to the server's public mail host name (firewall), while the
+   mail server is the same machine. So after the configured host the relay also tries localhost (certificate
+   check off there – the connection never leaves the machine). config.php may give its own list under
+   'smtp' => ['candidates' => [...]] / 'imap' => ['candidates' => [...]] to replace these defaults. */
+function candidates(array $c, array $defaults): array {
+  $list = [$c];
+  foreach ((array)($c['candidates'] ?? $defaults) as $d) {
+    $d = $d + ['verify' => false];
+    if ($d['host'] === $c['host'] && (int)$d['port'] === (int)$c['port']) continue;
+    $list[] = $d;
+  }
+  return $list;
+}
+$smtpCandidates = candidates($smtp, [
+  ['host' => 'localhost', 'port' => 587, 'secure' => 'tls'],
+  ['host' => 'localhost', 'port' => 465, 'secure' => 'ssl'],
+  ['host' => 'localhost', 'port' => 25,  'secure' => 'tls'],
+  ['host' => 'localhost', 'port' => 25,  'secure' => ''],
+]);
+$imapCandidates = candidates($imap, [
+  ['host' => 'localhost', 'port' => 993, 'secure' => 'ssl'],
+  ['host' => 'localhost', 'port' => 143, 'secure' => 'tls'],
+  ['host' => 'localhost', 'port' => 143, 'secure' => ''],
+]);
+function describe(array $c): string { return $c['host'] . ':' . $c['port'] . ($c['secure'] ? ' ' . $c['secure'] : ' plain'); }
 $fromAddress = (string)($acc['address'] ?? $acc['user']);
 $fromName    = (string)($acc['name'] ?? 'SKAA 2027');
 
@@ -120,13 +146,28 @@ function newMailer(array $smtp, array $acc): PHPMailer {
   $m->SMTPAuth = true;
   $m->Username = (string)$acc['user'];
   $m->Password = (string)$acc['password'];
-  $m->Timeout = 20;
+  $m->Timeout = 12;
   $m->CharSet = PHPMailer::CHARSET_UTF8;
   $m->Encoding = PHPMailer::ENCODING_QUOTED_PRINTABLE;
   if (empty($smtp['verify'])) {   // only if the hosting's certificate does not match the host name
     $m->SMTPOptions = ['ssl' => ['verify_peer' => false, 'verify_peer_name' => false, 'allow_self_signed' => true]];
   }
   return $m;
+}
+
+/** Connects to the first SMTP candidate that accepts the login; returns [mailer, description, attempts]. */
+function connectMailer(array $candidates, array $acc): array {
+  $attempts = [];
+  foreach ($candidates as $c) {
+    try {
+      $m = newMailer($c, $acc);
+      if ($m->smtpConnect()) return [$m, describe($c), $attempts];
+      $attempts[] = describe($c) . ': ' . ($m->ErrorInfo ?: 'connection failed');
+    } catch (Throwable $e) {
+      $attempts[] = describe($c) . ': ' . $e->getMessage();
+    }
+  }
+  throw new RuntimeException('no SMTP connection – ' . implode(' | ', $attempts));
 }
 
 function logLine(array $cfg, string $line): void {
@@ -145,9 +186,9 @@ final class ImapAppend {
   public function __construct(string $host, int $port, string $secure, bool $verify) {
     $ctx = stream_context_create(['ssl' => ['verify_peer' => $verify, 'verify_peer_name' => $verify, 'allow_self_signed' => !$verify]]);
     $url = ($secure === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port;
-    $fp = @stream_socket_client($url, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
-    if (!$fp) throw new RuntimeException('IMAP connection failed: ' . $errstr . ' (' . $errno . ')');
-    stream_set_timeout($fp, 20);
+    $fp = @stream_socket_client($url, $errno, $errstr, 10, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$fp) { $last = error_get_last(); throw new RuntimeException('connection failed: ' . ($errstr ?: ($last['message'] ?? 'no answer')) . ' (' . $errno . ')'); }
+    stream_set_timeout($fp, 15);
     $this->fp = $fp;
     $greet = $this->line();
     if (strpos($greet, '* OK') !== 0 && strpos($greet, '* PREAUTH') !== 0) throw new RuntimeException('IMAP: unexpected greeting ' . trim($greet));
@@ -210,13 +251,27 @@ final class ImapAppend {
   public function logout(): void { try { $this->cmd('LOGOUT'); } catch (Throwable $e) {} @fclose($this->fp); }
 }
 
-function saveToSent(array $imap, array $acc, string $mime): array {
-  $c = new ImapAppend((string)$imap['host'], (int)$imap['port'], strtolower((string)$imap['secure']), !empty($imap['verify']));
+/** Opens the first IMAP candidate that accepts the login; returns [client, description, attempts]. */
+function connectImap(array $candidates, array $acc): array {
+  $attempts = [];
+  foreach ($candidates as $c) {
+    try {
+      $i = new ImapAppend((string)$c['host'], (int)$c['port'], strtolower((string)$c['secure']), !empty($c['verify']));
+      try { $i->login((string)$acc['user'], (string)$acc['password']); } catch (Throwable $e) { $i->logout(); throw $e; }
+      return [$i, describe($c), $attempts];
+    } catch (Throwable $e) {
+      $attempts[] = describe($c) . ': ' . $e->getMessage();
+    }
+  }
+  throw new RuntimeException('no IMAP connection – ' . implode(' | ', $attempts));
+}
+
+function saveToSent(array $candidates, array $imap, array $acc, string $mime): array {
+  [$c, $via] = connectImap($candidates, $acc);
   try {
-    $c->login((string)$acc['user'], (string)$acc['password']);
     $folder = $c->sentFolder((string)($acc['sent'] ?? $imap['sent'] ?? ''));
     $c->append($folder, $mime);
-    return ['saved' => true, 'folder' => $folder];
+    return ['saved' => true, 'folder' => $folder, 'via' => $via];
   } finally {
     $c->logout();
   }
@@ -228,17 +283,16 @@ $action = (string)($req['action'] ?? 'send');
 if ($action === 'check') {
   $res = ['ok' => true, 'relay' => RELAY_VERSION, 'php' => PHP_VERSION, 'account' => $accountKey, 'from' => $fromName . ' <' . $fromAddress . '>', 'smtp' => '', 'imap' => '', 'log' => ''];
   try {
-    $m = newMailer($smtp, $acc);
-    if (!$m->smtpConnect()) throw new RuntimeException($m->ErrorInfo ?: 'login failed');
+    [$m, $via, $attempts] = connectMailer($smtpCandidates, $acc);
     $m->smtpClose();
-    $res['smtp'] = 'OK – ' . $smtp['host'] . ':' . $smtp['port'] . ' (' . $smtp['secure'] . '), login as ' . $acc['user'];
+    $res['smtp'] = 'OK – ' . $via . ', login as ' . $acc['user'] . ($attempts ? ' (not reachable: ' . implode(' | ', $attempts) . ')' : '');
   } catch (Throwable $e) {
     $res['ok'] = false; $res['smtp'] = 'FAILED – ' . $e->getMessage();
   }
   try {
-    $c = new ImapAppend((string)$imap['host'], (int)$imap['port'], strtolower((string)$imap['secure']), !empty($imap['verify']));
-    try { $c->login((string)$acc['user'], (string)$acc['password']); $folder = $c->sentFolder((string)($acc['sent'] ?? $imap['sent'] ?? '')); } finally { $c->logout(); }
-    $res['imap'] = 'OK – copies are saved in "' . $folder . '"';
+    [$c, $via, $attempts] = connectImap($imapCandidates, $acc);
+    try { $folder = $c->sentFolder((string)($acc['sent'] ?? $imap['sent'] ?? '')); } finally { $c->logout(); }
+    $res['imap'] = 'OK – ' . $via . ', copies are saved in "' . $folder . '"' . ($attempts ? ' (not reachable: ' . implode(' | ', $attempts) . ')' : '');
   } catch (Throwable $e) {
     $res['ok'] = false; $res['imap'] = 'FAILED – ' . $e->getMessage();
   }
@@ -267,7 +321,7 @@ foreach ((array)($req['bcc'] ?? []) as $b) { $b = trim((string)$b); if ($b !== '
 foreach ((array)($acc['bcc'] ?? []) as $b) { $b = trim((string)$b); if ($b !== '' && filter_var($b, FILTER_VALIDATE_EMAIL)) $bcc[] = $b; }
 
 try {
-  $m = newMailer($smtp, $acc);
+  [$m, $smtpVia] = connectMailer($smtpCandidates, $acc);
   $m->setFrom($fromAddress, $fromName);
   $m->Sender = (string)$acc['user'];                  // envelope sender → bounces land in the mailbox
   if ($replyTo !== '') $m->addReplyTo($replyTo, $replyToName);
@@ -300,9 +354,9 @@ try {
 
 $saved = ['saved' => false, 'folder' => '', 'warning' => ''];
 try {
-  $saved = saveToSent($imap, $acc, $mime) + $saved;
+  $saved = saveToSent($imapCandidates, $imap, $acc, $mime) + $saved;
 } catch (Throwable $e) {
   $saved['warning'] = 'sent, but the copy could not be saved in Sent: ' . $e->getMessage();
 }
-logLine($cfg, 'sent ' . $accountKey . ' to=' . $to . ' subject="' . mb_substr($subject, 0, 80) . '"' . ($nAtt ? ' attachments=' . $nAtt : '') . ' sentcopy=' . ($saved['saved'] ? $saved['folder'] : 'NO (' . $saved['warning'] . ')'));
+logLine($cfg, 'sent ' . $accountKey . ' via ' . $smtpVia . ' to=' . $to . ' subject="' . mb_substr($subject, 0, 80) . '"' . ($nAtt ? ' attachments=' . $nAtt : '') . ' sentcopy=' . ($saved['saved'] ? $saved['folder'] . ' via ' . $saved['via'] : 'NO (' . $saved['warning'] . ')'));
 answer(['ok' => true, 'sent' => true, 'saved' => $saved['saved'], 'folder' => $saved['folder'], 'warning' => $saved['warning'], 'messageId' => $messageId]);
