@@ -1,0 +1,59 @@
+/* SKAA 2027 programme PDF – faculty and day pages (A4). Same palette as the website; typeface Inter Display (installed on the build machine). */
+@page { size: A4; margin: 0; }
+:root { --teal: #2a8a99; --deep: #1f4a52; --aqua: #7fd6e0; --soft: #d9f1f4; --pale: #eef8fa; --line: #b9dde3; --muted: #527178; --ink: #1b3338; --yellow: #ffe9a8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Inter Display", "Inter", system-ui, sans-serif; color: var(--ink); font-size: 9.5pt; line-height: 1.3; }
+.page { position: relative; width: 210mm; height: 297mm; padding: 17mm 15mm 18mm; overflow: hidden; page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.hdr, .ftr { position: absolute; left: 15mm; right: 15mm; display: flex; justify-content: space-between; gap: 10mm; font-size: 6.8pt; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); font-weight: 500; }
+.hdr { top: 6.5mm; }
+.hdr span { max-width: 48%; }
+.ftr { bottom: 10mm; text-transform: none; letter-spacing: 0; font-size: 7.5pt; color: var(--muted); }
+h2 { font-size: 17pt; font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; color: var(--deep); margin: 0 0 3mm; padding-bottom: 1.2mm; border-bottom: 1.6pt solid var(--aqua); line-height: 1.05; }
+h2 + h2, .boxes + h2, .small + h2, p.note + h2 { margin-top: 6mm; }
+p.lead { font-size: 10.2pt; margin: 0 0 4mm; }
+p.note { font-size: 8.4pt; color: var(--muted); margin: 2mm 0 0; }
+p.small { font-size: 8pt; color: var(--muted); margin: 0; }
+p.small b { color: var(--deep); font-weight: 700; }
+
+/* faculty */
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin: 2mm 0 1mm; }
+.team { border: 1.2pt solid var(--deep); border-radius: 3mm; padding: 3.5mm 4mm 3mm; }
+.team h3 { margin: 0 0 2.5mm; font-size: 10.5pt; font-weight: 800; color: var(--deep); }
+.captain { background: var(--soft); border-radius: 2mm; padding: 2.2mm 3mm 2mm; margin-bottom: 3mm; display: grid; gap: .6mm; }
+.captain b { font-size: 9.8pt; font-weight: 800; color: var(--deep); }
+.captain span { font-size: 7pt; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+ul.names { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 4mm; }
+ul.names li { break-inside: avoid; padding: 1.3mm 0 1.1mm; border-bottom: .6pt solid var(--line); font-size: 8.8pt; line-height: 1.2; }
+.boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 6mm; margin-top: 2mm; }
+.box { border: 1.2pt solid var(--deep); border-radius: 3mm; padding: 3mm 4mm 3.2mm; }
+.box h4 { margin: 0 0 1.5mm; font-size: 9.8pt; font-weight: 800; color: var(--deep); }
+.box p { margin: 0; font-size: 8.6pt; line-height: 1.32; }
+
+/* day pages */
+.dayhead { display: flex; align-items: baseline; gap: 5mm; margin: 0 0 1.5mm; }
+.dayhead h2 { margin: 0; border: 0; padding: 0; white-space: nowrap; }
+.dayhead .date { flex: 1; font-size: 12.5pt; font-weight: 600; color: var(--teal); padding-bottom: 1.4mm; border-bottom: 1.6pt solid var(--aqua); }
+table.prog { width: 100%; border-collapse: collapse; }
+table.prog td { padding: .65mm 1.2mm .55mm 1.8mm; vertical-align: top; border-bottom: .6pt solid var(--line); font-size: 9pt; line-height: 1.2; }
+table.prog td.time { width: 26mm; font-weight: 700; color: var(--deep); white-space: nowrap; }
+table.prog td.what { width: auto; }
+table.prog td.who { width: 60mm; color: var(--muted); }
+table.prog tr.shead td { padding: 2.1mm 1.8mm 1mm; border-bottom: 1.3pt solid var(--teal); }
+table.prog tr.shead h4 { margin: 0 0 .5mm; font-size: 10.8pt; font-weight: 900; text-transform: uppercase; letter-spacing: -.005em; color: var(--deep); line-height: 1.1; }
+table.prog tr.k-relive h4 { color: var(--teal); }
+table.prog tr.k-poster h4 span { background: var(--yellow); border-radius: 1.5mm; padding: .6mm 2mm; margin-left: -2mm; }
+table.prog .jury { font-size: 8.6pt; color: var(--muted); }
+table.prog .jury b { color: var(--deep); font-weight: 700; }
+table.prog tr.pause td { background: var(--pale); color: var(--muted); font-style: italic; }
+table.prog tr.pause td.time { font-weight: 600; }
+table.prog tr.close td { background: var(--pale); }
+table.prog tr.close td.what { font-weight: 700; color: var(--deep); }
+table.prog tr.battle td { background: #e4f3f6; }
+.vs { display: grid; grid-template-columns: 28mm 1fr auto 1fr; align-items: center; gap: 3mm; }
+.vs .badge { font-size: 6.6pt; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); line-height: 1.25; }
+.vs .side { display: grid; gap: .2mm; font-size: 9.4pt; font-weight: 800; color: var(--deep); }
+.vs .side small { font-size: 6.4pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.vs .side.right { text-align: right; }
+.vs .pill { background: var(--teal); color: #fff; font-size: 7.2pt; font-weight: 900; letter-spacing: .06em; border-radius: 99px; padding: 1.1mm 3mm .9mm; }
