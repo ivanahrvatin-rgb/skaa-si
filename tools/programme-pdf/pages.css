@@ -36,11 +36,11 @@ ul.names li { break-inside: avoid; padding: 1.3mm 0 1.1mm; border-bottom: .6pt s
 .dayhead h2 { margin: 0; border: 0; padding: 0; white-space: nowrap; }
 .dayhead .date { flex: 1; font-size: 12.5pt; font-weight: 600; color: var(--teal); padding-bottom: 1.4mm; border-bottom: 1.6pt solid var(--aqua); }
 table.prog { width: 100%; border-collapse: collapse; }
-table.prog td { padding: .65mm 1.2mm .55mm 1.8mm; vertical-align: top; border-bottom: .6pt solid var(--line); font-size: 9pt; line-height: 1.2; }
+table.prog td { padding: .5mm 1.2mm .45mm 1.8mm; vertical-align: top; border-bottom: .6pt solid var(--line); font-size: 9pt; line-height: 1.2; }
 table.prog td.time { width: 26mm; font-weight: 700; color: var(--deep); white-space: nowrap; }
 table.prog td.what { width: auto; }
 table.prog td.who { width: 60mm; color: var(--muted); }
-table.prog tr.shead td { padding: 2.1mm 1.8mm 1mm; border-bottom: 1.3pt solid var(--teal); }
+table.prog tr.shead td { padding: 1.9mm 1.8mm .9mm; border-bottom: 1.3pt solid var(--teal); }
 table.prog tr.shead h4 { margin: 0 0 .5mm; font-size: 10.8pt; font-weight: 900; text-transform: uppercase; letter-spacing: -.005em; color: var(--deep); line-height: 1.1; }
 table.prog tr.k-relive h4 { color: var(--teal); }
 table.prog tr.k-poster h4 span { background: var(--yellow); border-radius: 1.5mm; padding: .6mm 2mm; margin-left: -2mm; }
