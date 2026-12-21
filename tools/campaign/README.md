@@ -14,6 +14,7 @@ to 21 October 2027. Three days before each one the organisers get it as a previe
 | `mail/campaign.php` | the tick that cron calls every 15 minutes |
 | `mail/campaign-control.php` | the organisers' links: status, activate, hold, release, stop, test |
 | `mail/unsubscribe.php` | the unsubscribe link of every e-mail |
+| `mail/subscribe.php` | the sign-up box "SKAA updates by e-mail" on the home page (`index.html`, section `#updates`) |
 | `mail/campaign-lib.php` | shared code, with the description of how it all works |
 | `mail/campaign-config.example.php` | template of `~/skaa-mail/campaign-config.php` (mailbox password, organisers' address) |
 
@@ -46,6 +47,17 @@ sent – as a block in its `mail_…()` function.
    `curl -fsS -m 120 "https://www.skaa.si/mail/campaign.php?tick=1" >/dev/null 2>&1`
 4. The set-up e-mail arrives within 15 minutes; check the number of recipients and open "Aktiviraj".
 
-Working files are in `~/skaa-mail/campaign/` (state, `sent-<id>.txt`, `unsubscribed.txt`, `campaign.log`,
-`secret.key`). If the address book cannot be read from `~/etc/skaa.si/skaa.rcube.db`, export it from Roundcube
+Working files are in `~/skaa-mail/campaign/` (state, `sent-<id>.txt`, `unsubscribed.txt`, `subscribed.txt`,
+`campaign.log`, `secret.key`). If the address book cannot be read from `~/etc/skaa.si/skaa.rcube.db`, export it from Roundcube
 as vCard and put it there as `recipients.vcf`.
+
+## Sign-up box on the website
+
+The home page has the box "SKAA updates by e-mail". A visitor enters an address and ticks the consent box;
+`mail/subscribe.php` sends one e-mail with a signed confirmation link (valid 14 days), and only after the
+visitor has pressed "Confirm subscription" is the address written to `~/skaa-mail/campaign/subscribed.txt`.
+These addresses are recipients of every following e-mail, together with the address book (the status page
+shows them as "+ N prijavljenih na spletni strani"); they unsubscribe with the same link as everybody else.
+The box is hidden until the campaign is configured on the server (`campaign-config.php` with the mailbox
+password): the page asks `mail/subscribe.php?ready=1` and shows the box by itself once signing up works. Limits against misuse: one
+confirmation e-mail an hour to an address, six an hour from one visitor, thirty an hour in all.

@@ -1,4 +1,4 @@
-# SKAA 2027 mail – called from the web: send.php (relay), campaign.php (cron tick), campaign-control.php (organisers' links), unsubscribe.php
+# SKAA 2027 mail – called from the web: send.php (relay), campaign.php (cron tick), campaign-control.php (organisers' links), unsubscribe.php, subscribe.php (sign-up box)
 Options -Indexes
 <FilesMatch "^(config\.php|config\.example\.php|campaign-config\.php|campaign-config\.example\.php|campaign-lib\.php|.*\.log|.*\.md|.*\.txt)$">
   Require all denied

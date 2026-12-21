@@ -1,15 +1,17 @@
 <?php
 /**
- * SKAA 2027 – scheduled promotional e-mails: shared functions  (version 1.0, 21 December 2026)
+ * SKAA 2027 – scheduled promotional e-mails: shared functions  (version 1.1, 21 December 2026)
  * ------------------------------------------------------------------
  * Used by  mail/campaign.php          the "tick" that cron calls every 15 minutes
  *          mail/campaign-control.php  the links in the organisers' e-mails (status, hold, release, stop, test)
  *          mail/unsubscribe.php       the unsubscribe link in every promotional e-mail
+ *          mail/subscribe.php         the sign-up box on the home page ("SKAA updates by e-mail")
  *
  * What the system does
  *   - mail/campaigns/schedule.json lists the e-mails (date, time, subject, file) – written by tools/campaign/build_campaigns.py
  *   - recipients = the Roundcube address book of skaa@skaa.si, read fresh at every run
- *     (cPanel keeps it in ~/etc/skaa.si/skaa.rcube.db), minus the people who unsubscribed
+ *     (cPanel keeps it in ~/etc/skaa.si/skaa.rcube.db), plus the people who signed up on the website
+ *     and confirmed their address (subscribed.txt), minus the people who unsubscribed
  *   - 3 days before the date the organisers get the e-mail as a preview with a "hold" link
  *   - on the date it is sent, one message per recipient, slowly (perRun / perHour), from skaa@skaa.si (no-reply,
  *     Reply-To info@skaa.si), with a personal unsubscribe link
@@ -26,7 +28,7 @@ declare(strict_types=1);
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-const CAMPAIGN_VERSION = '1.0';
+const CAMPAIGN_VERSION = '1.1';
 const CAMPAIGN_TZ = 'Europe/Ljubljana';
 
 /* ------------------------------------------------------------ config */
@@ -316,6 +318,7 @@ function cmp_read_roundcube(string $file, string $group): array {
  * The recipients: [ 'list' => [email => name], 'source' => text, 'error' => text|null ].
  * 1. the Roundcube address book (SQLite file of the mailbox)
  * 2. else a file put by hand into ~/skaa-mail/campaign/: recipients.vcf (export from Roundcube), recipients.csv or recipients.txt
+ * 3. plus, in both cases, the addresses that signed up on the website (subscribed.txt, written by mail/subscribe.php)
  */
 function cmp_recipients(array $cfg, array $set, string $dir): array {
   $list = []; $source = ''; $error = null;
@@ -347,6 +350,15 @@ function cmp_recipients(array $cfg, array $set, string $dir): array {
     if ($source === '') {
       $error = 'Adresar ni najden: ni datoteke ' . $db . ' in v mapi skaa-mail/campaign ni datoteke recipients.vcf (izvoz iz Roundcuba).';
     }
+  }
+  if ($error === null) {
+    $web = 0;
+    foreach (array_keys(cmp_subscribed($dir)) as $a) {
+      if ($a === $own || isset($list[$a]) || !filter_var($a, FILTER_VALIDATE_EMAIL)) continue;
+      $list[$a] = '';
+      $web++;
+    }
+    if ($web > 0) $source .= ' + ' . $web . ' prijavljenih na spletni strani';
   }
   if ($error === null && count($list) > (int)$set['maxRecipients']) {
     $error = 'V adresarju je ' . count($list) . ' naslovov, več od varnostne meje ' . (int)$set['maxRecipients'] . ' (nastavitev maxRecipients).';
@@ -381,6 +393,67 @@ function cmp_resubscribe(string $dir, string $email): void {
   }
   file_put_contents($f, $keep ? implode("\n", $keep) . "\n" : '', LOCK_EX);
   cmp_log($dir, 'subscribed again ' . $email);
+}
+
+/* ------------------------------------------------------------ sign-up on the website (mail/subscribe.php) */
+
+/** Addresses that signed up for the updates on the website and confirmed: [email => true]. */
+function cmp_subscribed(string $dir): array {
+  $f = $dir . '/subscribed.txt';
+  $set = [];
+  if (is_file($f)) foreach (file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $l) {
+    $a = strtolower(trim(explode("\t", $l)[0]));
+    if ($a !== '') $set[$a] = true;
+  }
+  return $set;
+}
+
+/** Adds a confirmed sign-up; a person who had unsubscribed receives the e-mails again. */
+function cmp_subscribe(string $dir, string $email): void {
+  $email = strtolower(trim($email));
+  if (isset(cmp_unsubscribed($dir)[$email])) cmp_resubscribe($dir, $email);
+  if (isset(cmp_subscribed($dir)[$email])) return;
+  file_put_contents($dir . '/subscribed.txt', $email . "\t" . date('c') . "\n", FILE_APPEND | LOCK_EX);
+  cmp_log($dir, 'signed up ' . $email);
+}
+
+/** The confirmation link of a sign-up; $day (Ymd) is the day it was asked for – the link expires. */
+function cmp_subscribe_url(array $set, string $secret, string $email, string $day): string {
+  return $set['baseUrl'] . '/subscribe.php?e=' . cmp_b64($email) . '&d=' . $day . '&t=' . cmp_token($secret, 'sub', strtolower($email), $day);
+}
+
+/**
+ * Keeps the sign-up box from being used to flood somebody's mailbox with confirmation e-mails.
+ * $keys: [kind => anonymous key], $max: [kind => allowed per hour, 'total' => allowed per hour in all].
+ * Returns '' and counts the request when one more e-mail may be sent, else the kind that is over its limit.
+ * The counts are kept for an hour in sign-up-limit.txt, as keys only – no address is written there.
+ */
+function cmp_signup_limit(string $dir, int $now, array $keys, array $max): string {
+  $h = fopen($dir . '/sign-up-limit.txt', 'c+');
+  if (!$h) return '';
+  flock($h, LOCK_EX);
+  $keep = []; $count = ['total' => 0];
+  foreach (preg_split('~\r?\n~', (string)stream_get_contents($h)) ?: [] as $l) {
+    $p = explode("\t", $l);
+    if (count($p) !== 3 || (int)$p[0] <= $now - 3600 || (int)$p[0] > $now + 60) continue;
+    $keep[] = $l;
+    if ($p[1] === 'total') $count['total']++;
+    elseif (isset($keys[$p[1]]) && hash_equals((string)$keys[$p[1]], $p[2])) $count[$p[1]] = ($count[$p[1]] ?? 0) + 1;
+  }
+  $over = '';
+  foreach ($keys as $kind => $key) if (($count[$kind] ?? 0) >= (int)($max[$kind] ?? PHP_INT_MAX)) { $over = (string)$kind; break; }
+  if ($over === '' && $count['total'] >= (int)($max['total'] ?? PHP_INT_MAX)) $over = 'total';
+  if ($over === '') {
+    foreach ($keys as $kind => $key) $keep[] = $now . "\t" . $kind . "\t" . $key;
+    $keep[] = $now . "\ttotal\t-";
+  }
+  ftruncate($h, 0);
+  rewind($h);
+  fwrite($h, $keep ? implode("\n", $keep) . "\n" : '');
+  fflush($h);
+  flock($h, LOCK_UN);
+  fclose($h);
+  return $over;
 }
 
 /** Addresses in a "sent-<id>.txt" / "failed-<id>.txt" file: [email => number of lines]. */

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""End-to-end test of the scheduled e-mails (mail/campaign*.php, mail/unsubscribe.php) on a simulated server.
+"""End-to-end test of the scheduled e-mails (mail/campaign*.php, mail/unsubscribe.php, mail/subscribe.php) on a simulated server.
 
     python3 tools/campaign/test_campaign.py          (needs php with sqlite; run in the repository root)
 
 It copies the site into a temporary "home" (public_html, skaa-mail/config.php, a Roundcube address book in
 etc/skaa.si/skaa.rcube.db), starts PHP's built-in web server and a fake mail server that keeps every message,
 and then walks through the whole schedule with a simulated clock: set-up e-mail, activation, previews, sending
-in batches, unsubscribe, hold and release, a changed website page, stop and resume, a late e-mail that is skipped.
+in batches, unsubscribe, hold and release, a changed website page, stop and resume, a late e-mail that is skipped,
+and the sign-up box of the home page (confirmation e-mail, button, limits).
 Nothing leaves this machine.
 """
 import asyncio
@@ -289,6 +290,9 @@ def main():
         sim.write_config()
         ok('not configured' in str(sim.tick()), 'without a campaign section the tick must do nothing')
         sim.get(f'{BASE}/campaign-control.php?a=status&t=x', expect=404)
+        ok('not available' in sim.post(f'{BASE}/subscribe.php', {'email': 'early@example.org', 'consent': 'yes'}, expect=503),
+           'no sign-up before the campaign is configured')
+        ok(json.loads(sim.get(f'{BASE}/subscribe.php?ready=1')) == {'ready': False}, 'the home page keeps the sign-up box hidden before the campaign is configured')
         ok(not os.path.exists(sim.data), 'no working folder before the campaign is configured')
         sim.with_campaign = True
 
@@ -489,6 +493,92 @@ def main():
         ok([c['id'] for c in schedule if st['campaigns'][c['id']]['status'] == 'skipped'] == [c6['id']], 'only the e-mail held too long was skipped')
         ok(sim.tick('2027-11-10 10:00') == ['nothing due'] and not sim.mail.take(), 'nothing after the last e-mail')
         ok(all(u == 'skaa@skaa.si' and p == 'test-password' for u, p in sim.mail.logins), 'always logged in as skaa@skaa.si')
+
+        # --- the sign-up box of the home page: confirmation e-mail, button, then the address is a recipient
+        SUB = f'{BASE}/subscribe.php'
+        subscribed_file = os.path.join(sim.data, 'subscribed.txt')
+
+        def subscribed():
+            if not os.path.exists(subscribed_file):
+                return []
+            with open(subscribed_file, encoding='utf-8') as f:
+                return [l.split('\t')[0] for l in f.read().splitlines()]
+
+        def recipients():
+            return int(re.search(r'(\d+) naslovov', sim.get(L['status'])).group(1))
+
+        def confirm_link(msg):
+            url = re.findall(r'href="([^"]*subscribe\.php[^"]*)"', body_html(msg))[0].replace('&amp;', '&')
+            ok(url in body_text(msg), 'the confirmation link is in the plain-text part too')
+            return url, dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+
+        home = sim.get(f'http://127.0.0.1:{WEB_PORT}/index.html')
+        ok('id="updates" hidden' in home and 'action="mail/subscribe.php"' in home and 'name="consent"' in home, 'the home page has the sign-up box, hidden until it works')
+        ok("fetch('mail/subscribe.php?ready=1'" in home and json.loads(sim.get(SUB + '?ready=1')) == {'ready': True}, 'the box is shown once signing up works')
+        ok('id="updates"' in sim.get(SUB), 'a plain visit of subscribe.php goes to the box on the home page')
+
+        sim.at('2027-11-11 09:00')
+        before = recipients()
+        page = sim.post(SUB, {'email': 'New.Person@Example.org', 'consent': 'yes', 'website': ''})
+        ok('check your inbox' in page and 'new.person@example.org' in page, 'the form answers with the next step')
+        got = sim.mail.take()
+        ok([m[1] for m in got] == ['new.person@example.org'], 'one confirmation e-mail, to the address itself')
+        ok('confirm' in got[0][2]['Subject'].lower() and got[0][2]['Auto-Submitted'] == 'auto-generated', 'confirmation e-mail: subject and headers')
+        link, q = confirm_link(got[0][2])
+        ok(not subscribed() and recipients() == before, 'nothing is stored before the confirmation')
+        ok('<form method="post"' in sim.get(link) and not subscribed(), 'opening the link only shows the button')
+        ok('You are subscribed' in sim.post(SUB, dict(q, action='confirm')), 'the button subscribes')
+        sim.post(SUB, dict(q, action='confirm'))
+        ok(subscribed() == ['new.person@example.org'], f'stored once, in lower case: {subscribed()}')
+        st = sim.get(L['status'])
+        ok(recipients() == before + 1 and '+ 1 prijavljenih na spletni strani' in st, 'the sign-up is a recipient of the following e-mails')
+
+        sim.post(SUB, {'email': 'new.person@example.org', 'consent': 'yes'})
+        ok(not sim.mail.take(), 'a second request for the same address within the hour sends nothing')
+        ok('check your inbox' in sim.post(SUB, {'email': 'robot@example.org', 'consent': 'yes', 'website': 'http://spam.example'}) and not sim.mail.take(),
+           'the hidden field stops robots')
+        sim.post(SUB, {'email': 'not an address', 'consent': 'yes'}, expect=400)
+        sim.post(SUB, {'email': 'no.consent@example.org'}, expect=400)
+        ok(not sim.mail.take(), 'nothing is sent for a bad address or without the tick')
+        forged = dict(q, t='0' * 32)
+        sim.get(SUB + '?' + urllib.parse.urlencode(forged), expect=400)
+        sim.post(SUB, dict(forged, action='confirm'), expect=400)
+        other = dict(q, e=base64.urlsafe_b64encode(b'somebody.else@example.org').decode().rstrip('='))
+        sim.post(SUB, dict(other, action='confirm'), expect=400)
+        ok(subscribed() == ['new.person@example.org'], 'a forged link, or a link moved to another address, subscribes nobody')
+
+        sim.at('2027-11-11 09:10')
+        sim.post(SUB, {'email': 'person05@example.com', 'consent': 'yes'})
+        _, q5 = confirm_link(sim.mail.take()[0][2])
+        sim.post(SUB, dict(q5, action='confirm'))
+        ok('person05@example.com' in subscribed() and recipients() == before + 1, 'an address of the address book is not counted twice')
+
+        with open(os.path.join(sim.data, 'unsubscribed.txt'), 'a', encoding='utf-8') as f:
+            f.write('former.reader@example.org\t2027-06-01T10:00:00+02:00\n')
+        sim.post(SUB, {'email': 'former.reader@example.org', 'consent': 'yes'})
+        _, qf = confirm_link(sim.mail.take()[0][2])
+        sim.post(SUB, dict(qf, action='confirm'))
+        with open(os.path.join(sim.data, 'unsubscribed.txt'), encoding='utf-8') as f:
+            ok('former.reader@example.org' not in f.read() and 'former.reader@example.org' in subscribed(), 'a person who had unsubscribed can sign up again')
+
+        sim.post(SUB, {'email': 'late.person@example.org', 'consent': 'yes'})
+        late, ql = confirm_link(sim.mail.take()[0][2])
+        sim.at('2027-11-27 09:10')
+        sim.get(late, expect=400)
+        ok('has expired' in sim.post(SUB, dict(ql, action='confirm'), expect=400) and 'late.person@example.org' not in subscribed(), 'the link expires after 14 days')
+
+        sim.at('2027-12-01 09:00')
+        for i in range(6):
+            sim.post(SUB, {'email': f'crowd{i}@example.org', 'consent': 'yes'})
+        ok(len(sim.mail.take()) == 6, 'six sign-ups from one visitor in an hour')
+        sim.post(SUB, {'email': 'crowd6@example.org', 'consent': 'yes'}, expect=429)
+        ok(not sim.mail.take(), 'the seventh sign-up from the same visitor within the hour sends nothing')
+        sim.at('2027-12-01 10:01')
+        sim.post(SUB, {'email': 'crowd6@example.org', 'consent': 'yes'})
+        ok(len(sim.mail.take()) == 1, 'an hour later the visitor can sign up again')
+        with open(os.path.join(sim.data, 'sign-up-limit.txt'), encoding='utf-8') as f:
+            ok('@' not in f.read(), 'the limiter keeps no addresses')
+        ok(all(u == 'skaa@skaa.si' for u, p in sim.mail.logins), 'the confirmation e-mails are sent from skaa@skaa.si too')
 
         problems = sim.php_problems()
         ok(not problems, 'PHP warnings:\n' + '\n'.join(problems[:10]))

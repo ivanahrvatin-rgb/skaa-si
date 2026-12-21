@@ -310,6 +310,17 @@ footer .mail{color:#aee7ee;user-select:all}
   .band{padding-block:40px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* sign-up box "SKAA updates by e-mail" (posts to mail/subscribe.php) */
+.signup{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.signup-form{display:grid;gap:10px;background:var(--box);border:1px solid var(--line);border-radius:12px;padding:20px}
+.signup-form>label{font-family:var(--display);font-weight:700;font-size:.85rem;color:var(--teal-deep)}
+.signup-form input[type=email]{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+.signup-form>label.signup-consent{display:flex;gap:10px;align-items:flex-start;font-family:inherit;font-weight:400;font-size:.95rem;color:inherit;cursor:pointer}
+.signup-consent input{flex:none;width:18px;height:18px;margin:3px 0 0;accent-color:var(--teal)}
+.signup-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.signup-form .btn{justify-self:start}
+.signup-note{font-size:.85rem;color:var(--muted)}
+@media(max-width:760px){.signup{grid-template-columns:1fr;gap:18px}}
 </style>
 </head>
 <body>
@@ -560,6 +571,30 @@ footer .mail{color:#aee7ee;user-select:all}
     </div>
   </div>
 </section>
+
+<section class="band alt" id="updates" hidden>
+  <div class="wrap">
+    <div class="signup">
+      <div>
+        <span class="eyebrow">Stay informed</span>
+        <h2>SKAA updates by e-mail</h2>
+        <p style="margin-top:12px">Programme news, deadlines and the next editions of the symposium – at most two short e-mails a month. You can unsubscribe at any time with the link at the bottom of every message.</p>
+      </div>
+      <form class="signup-form" action="mail/subscribe.php" method="post">
+        <label for="signupEmail">E-mail address</label>
+        <input type="email" id="signupEmail" name="email" required maxlength="254" autocomplete="email" placeholder="name@example.com">
+        <label class="signup-consent"><input type="checkbox" name="consent" value="yes" required><span>I would like to receive e-mail updates about the SKAA symposium.</span></label>
+        <input type="text" name="website" class="signup-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="btn">Subscribe</button>
+        <p class="signup-note">We will send you one e-mail to confirm your address. It is used only for these updates.</p>
+      </form>
+    </div>
+  </div>
+</section>
+<script>
+/* the sign-up box stays hidden until signing up works on the server (mail/subscribe.php) */
+(function(){var s=document.getElementById('updates');if(!s||!window.fetch)return;fetch('mail/subscribe.php?ready=1',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.ready)s.hidden=false;}).catch(function(){});})();
+</script>
 
 <footer id="contact">
   <div class="wrap">
