@@ -1,0 +1,51 @@
+# SKAA 2027 – scheduled promotional e-mails
+
+Twenty e-mails go out automatically from `skaa@skaa.si` (a no-reply address, Reply-To `info@skaa.si`) to the
+Roundcube address book of that mailbox: the first and third Thursday of every month at 10:00, from 7 January
+to 21 October 2027. Three days before each one the organisers get it as a preview and can hold it.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `tools/campaign/build_campaigns.py` | writes the e-mails and the schedule from the website pages |
+| `tools/campaign/test_campaign.py` | end-to-end test on a simulated server (PHP built-in server, fake mail server, simulated clock) |
+| `mail/campaigns/` | the e-mails (`.html`, `.txt`) and `schedule.json` – generated, do not edit by hand |
+| `mail/campaign.php` | the tick that cron calls every 15 minutes |
+| `mail/campaign-control.php` | the organisers' links: status, activate, hold, release, stop, test |
+| `mail/unsubscribe.php` | the unsubscribe link of every e-mail |
+| `mail/campaign-lib.php` | shared code, with the description of how it all works |
+| `mail/campaign-config.example.php` | template of `~/skaa-mail/campaign-config.php` (mailbox password, organisers' address) |
+
+## The e-mails follow the website
+
+* The programme e-mails (battles, re-live surgery, rehabilitation, programme at a glance, scoreboard, poster
+  battle) take names, titles and times straight from `programme.html`; the faculty e-mail from `faculty-data.js`.
+* Fees, deadlines, abstract rules and the venue text are constants in `build_campaigns.py`. The build stops
+  with a message when a page no longer says the same (`FACTS`).
+* `schedule.json` stores a fingerprint of every page (or programme block) an e-mail was written from. On the
+  server an e-mail whose page has changed is **put on hold** and the organisers are told; it goes out after it
+  has been rebuilt and deployed, or after they choose "Pošlji vseeno" (send anyway).
+
+**Rule: whenever a website page is changed, run the build again and commit the e-mails together with the page.**
+
+```
+python3 tools/campaign/build_campaigns.py     # rebuilds mail/campaigns/ (only e-mails not yet sent matter)
+python3 tools/campaign/test_campaign.py       # all checks must pass before the PHP files are changed or deployed
+```
+
+A new e-mail: add a `mail_…()` function and a line in `plan()` (dates must be Thursdays; an id that was
+already sent must keep its id). News published on the website belongs into the next e-mail that is not yet
+sent – as a block in its `mail_…()` function.
+
+## On the server (once)
+
+1. Deploy as usual (cPanel → Git Version Control → Update from Remote → Deploy HEAD Commit).
+2. Upload `campaign-config.php` into `~/skaa-mail/` (File Manager) and put in the password of `skaa@skaa.si`.
+3. cPanel → Cron Jobs, every 15 minutes:
+   `curl -fsS -m 120 "https://www.skaa.si/mail/campaign.php?tick=1" >/dev/null 2>&1`
+4. The set-up e-mail arrives within 15 minutes; check the number of recipients and open "Aktiviraj".
+
+Working files are in `~/skaa-mail/campaign/` (state, `sent-<id>.txt`, `unsubscribed.txt`, `campaign.log`,
+`secret.key`). If the address book cannot be read from `~/etc/skaa.si/skaa.rcube.db`, export it from Roundcube
+as vCard and put it there as `recipients.vcf`.

@@ -1,0 +1,461 @@
+{
+ "note": "Written by tools/campaign/build_campaigns.py – do not edit by hand.",
+ "timezone": "Europe/Ljubljana",
+ "campaigns": [
+  {
+   "id": "01-abstracts-call",
+   "date": "2027-01-07",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Call for poster abstracts – deadline 30 September 2027",
+   "file": "01-abstracts-call.html",
+   "text": "01-abstracts-call.txt",
+   "sources": [
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "02-battle-1",
+   "date": "2027-01-21",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Battle 1 of 6: Shoulder instability – Orthopaedics vs Physiotherapy",
+   "file": "02-battle-1.html",
+   "text": "02-battle-1.txt",
+   "sources": [
+    {
+     "file": "programme.html",
+     "part": "session:Shoulder Instability",
+     "sha": "d04e9eddc8dc3f23c05cab088fa29a81f76507b807c8d3f5dad618a645694da6"
+    },
+    {
+     "file": "programme.html",
+     "part": "session:Re-live Surgery · Shoulder Instability",
+     "sha": "a8764099a34282f064d945ce60ffa05c88a849d0610a8abc8e5535f67d40592e"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    },
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    }
+   ]
+  },
+  {
+   "id": "03-programme",
+   "date": "2027-02-04",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Two days, one room: the programme at a glance",
+   "file": "03-programme.html",
+   "text": "03-programme.txt",
+   "sources": [
+    {
+     "file": "programme.html",
+     "part": "content",
+     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "04-battle-2",
+   "date": "2027-02-18",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Battle 2 of 6: Frozen shoulder – Orthopaedics vs Physiotherapy",
+   "file": "04-battle-2.html",
+   "text": "04-battle-2.txt",
+   "sources": [
+    {
+     "file": "programme.html",
+     "part": "session:Frozen Shoulder",
+     "sha": "0850b81f7f06ff37a7d718663049eb7d5b38fc9c3d915eda4b21608b6faefbd6"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    },
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    }
+   ]
+  },
+  {
+   "id": "05-venue",
+   "date": "2027-03-04",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Portorož in November: the venue and how to get there",
+   "file": "05-venue.html",
+   "text": "05-venue.txt",
+   "sources": [
+    {
+     "file": "venue.html",
+     "part": "content",
+     "sha": "7f08a80fda0b0fe3c344fe185e5c80fa4f2cd01d238d2c1f2421a95d185df783"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "06-battle-3",
+   "date": "2027-03-18",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Battle 3 of 6: Shoulder arthroplasty – Orthopaedics vs Physiotherapy",
+   "file": "06-battle-3.html",
+   "text": "06-battle-3.txt",
+   "sources": [
+    {
+     "file": "programme.html",
+     "part": "session:Shoulder Arthroplasty",
+     "sha": "a217ab608b83f7b53f8656933dbbdbc5f1b5c2c3439f9900b788b4cde44cd4ce"
+    },
+    {
+     "file": "programme.html",
+     "part": "session:Re-live Surgery · Shoulder Arthroplasty",
+     "sha": "de82a24293267b20c82bc59cff9f1d16d2fd062c257fb257ac4937452f7882d4"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    },
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    }
+   ]
+  },
+  {
+   "id": "07-faculty",
+   "date": "2027-04-01",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Meet the faculty: Orthopaedics team vs Physiotherapy team",
+   "file": "07-faculty.html",
+   "text": "07-faculty.txt",
+   "sources": [
+    {
+     "file": "faculty-data.js",
+     "part": "names",
+     "sha": "8f9febc3fd4f56cb9f912f7ad33a8cdf5fead7a9c6e057aa6dc8b15aa37f05b3"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "08-battle-4",
+   "date": "2027-04-15",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Battle 4 of 6: ACL injury – Orthopaedics vs Physiotherapy",
+   "file": "08-battle-4.html",
+   "text": "08-battle-4.txt",
+   "sources": [
+    {
+     "file": "programme.html",
+     "part": "session:ACL Injury",
+     "sha": "584f4e64c39a130877b9e9ea9700abcac4b37ae87b9abe5dfc860baa801d1a00"
+    },
+    {
+     "file": "programme.html",
+     "part": "session:Re-live Surgery · ACL Reconstruction",
+     "sha": "29b98b804f0e6fea76d3d8cd8e30177bbfba6fd7dceb1e2121f9deb37a3f6cf8"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    },
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    }
+   ]
+  },
+  {
+   "id": "09-early-bird",
+   "date": "2027-05-06",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Early bird fee until 31 May",
+   "file": "09-early-bird.html",
+   "text": "09-early-bird.txt",
+   "sources": [
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "10-early-bird-last-days",
+   "date": "2027-05-20",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Last days of the early bird fee",
+   "file": "10-early-bird-last-days.html",
+   "text": "10-early-bird-last-days.txt",
+   "sources": [
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "11-battle-5",
+   "date": "2027-06-03",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Battle 5 of 6: Knee arthrosis – Orthopaedics vs Physiotherapy",
+   "file": "11-battle-5.html",
+   "text": "11-battle-5.txt",
+   "sources": [
+    {
+     "file": "programme.html",
+     "part": "session:Knee Arthrosis",
+     "sha": "304022469db7900d56e382a7d816d101fb097a64b606e7f06978bb16c5f6d0bf"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    },
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    }
+   ]
+  },
+  {
+   "id": "12-poster-battle",
+   "date": "2027-06-17",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Your poster in the Poster Battle",
+   "file": "12-poster-battle.html",
+   "text": "12-poster-battle.txt",
+   "sources": [
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    },
+    {
+     "file": "programme.html",
+     "part": "content",
+     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "13-battle-6",
+   "date": "2027-07-01",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Battle 6 of 6: Patellar instability – Orthopaedics vs Physiotherapy",
+   "file": "13-battle-6.html",
+   "text": "13-battle-6.txt",
+   "sources": [
+    {
+     "file": "programme.html",
+     "part": "session:Patellar Instability",
+     "sha": "700d583fd5d61bf7fa00fc3bf2c5346260c2f24c37e3d7f969cd74d72dfb4b86"
+    },
+    {
+     "file": "programme.html",
+     "part": "session:Re-live Surgery · Patellar Instability",
+     "sha": "a1433574248efd806f31684c8dd8555c8e3b9dc72b9e3b841703227da7e087fe"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    },
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    }
+   ]
+  },
+  {
+   "id": "14-relive-surgery",
+   "date": "2027-07-15",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Re-live surgery: the operations behind the battles",
+   "file": "14-relive-surgery.html",
+   "text": "14-relive-surgery.txt",
+   "sources": [
+    {
+     "file": "programme.html",
+     "part": "content",
+     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "15-rehabilitation",
+   "date": "2027-08-05",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Rehabilitation on the main stage: from surgery back to play",
+   "file": "15-rehabilitation.html",
+   "text": "15-rehabilitation.txt",
+   "sources": [
+    {
+     "file": "programme.html",
+     "part": "content",
+     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+    },
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "16-scoreboard",
+   "date": "2027-08-19",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Six battles, one scoreboard",
+   "file": "16-scoreboard.html",
+   "text": "16-scoreboard.txt",
+   "sources": [
+    {
+     "file": "programme.html",
+     "part": "content",
+     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "17-abstracts-reminder",
+   "date": "2027-09-02",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Poster abstracts: deadline 30 September",
+   "file": "17-abstracts-reminder.html",
+   "text": "17-abstracts-reminder.txt",
+   "sources": [
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "18-two-deadlines",
+   "date": "2027-09-16",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Two deadlines on 30 September",
+   "file": "18-two-deadlines.html",
+   "text": "18-two-deadlines.txt",
+   "sources": [
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    },
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    }
+   ]
+  },
+  {
+   "id": "19-four-weeks",
+   "date": "2027-10-07",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Four weeks to go: registration closes on 31 October",
+   "file": "19-four-weeks.html",
+   "text": "19-four-weeks.txt",
+   "sources": [
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    },
+    {
+     "file": "programme.html",
+     "part": "content",
+     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+    },
+    {
+     "file": "venue.html",
+     "part": "content",
+     "sha": "7f08a80fda0b0fe3c344fe185e5c80fa4f2cd01d238d2c1f2421a95d185df783"
+    }
+   ]
+  },
+  {
+   "id": "20-last-call",
+   "date": "2027-10-21",
+   "time": "10:00",
+   "subject": "SKAA 2027 · Last call: registration closes on 31 October",
+   "file": "20-last-call.html",
+   "text": "20-last-call.txt",
+   "sources": [
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    },
+    {
+     "file": "venue.html",
+     "part": "content",
+     "sha": "7f08a80fda0b0fe3c344fe185e5c80fa4f2cd01d238d2c1f2421a95d185df783"
+    }
+   ]
+  }
+ ]
+}
