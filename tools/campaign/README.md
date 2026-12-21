@@ -55,9 +55,15 @@ as vCard and put it there as `recipients.vcf`.
 
 The home page has the box "SKAA updates by e-mail". A visitor enters an address and ticks the consent box;
 `mail/subscribe.php` sends one e-mail with a signed confirmation link (valid 14 days), and only after the
-visitor has pressed "Confirm subscription" is the address written to `~/skaa-mail/campaign/subscribed.txt`.
-These addresses are recipients of every following e-mail, together with the address book (the status page
-shows them as "+ N prijavljenih na spletni strani"); they unsubscribe with the same link as everybody else.
+visitor has pressed "Confirm subscription" is the address written to `~/skaa-mail/campaign/subscribed.txt`
+(the record of who signed up and when) **and, straight away, into the Roundcube address book** of
+`skaa@skaa.si` as a new contact in the group "Prijave na spletni strani" (and in the group of the setting
+`group`, when one is set). From then on it is a contact like any other: it receives every following e-mail,
+the organisers see and edit it in the webmail, and deleting it there stops the e-mails. An address that is
+already in the address book gets no second contact, only the group. When the address book cannot be written
+(no SQLite file on the server, no Roundcube user yet), the sign-up is a recipient from `subscribed.txt` – the
+status page shows "+ N prijavljenih na spletni strani, ki še niso v adresarju" – and every tick tries again.
+People who signed up unsubscribe with the same link as everybody else.
 The box is hidden until the campaign is configured on the server (`campaign-config.php` with the mailbox
 password): the page asks `mail/subscribe.php?ready=1` and shows the box by itself once signing up works. Limits against misuse: one
 confirmation e-mail an hour to an address, six an hour from one visitor, thirty an hour in all.

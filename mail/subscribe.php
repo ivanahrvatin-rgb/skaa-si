@@ -5,10 +5,12 @@
  * The box "SKAA updates by e-mail" on the home page (index.html, section #updates) posts here.
  *   POST  email, consent=yes          sends ONE e-mail with a confirmation link to that address; nothing is stored yet
  *   GET   e, d, t  (the link)         shows a page with one button (a scanner that only opens links confirms nobody)
- *   POST  e, d, t, action=confirm     adds the address to ~/skaa-mail/campaign/subscribed.txt
+ *   POST  e, d, t, action=confirm     adds the address to ~/skaa-mail/campaign/subscribed.txt and writes the contact
+ *                                     into the Roundcube address book (group "Prijave na spletni strani")
  *   GET   ready=1                     {"ready": true|false} – the home page shows the box only when signing up works
- * The promotional e-mails (mail/campaign.php) go to the Roundcube address book plus these addresses, minus the
- * people who unsubscribed; every e-mail carries the personal unsubscribe link (mail/unsubscribe.php).
+ * The promotional e-mails (mail/campaign.php) go to the Roundcube address book, so the new contact receives the
+ * following e-mails; when the address book cannot be written, the address is a recipient from subscribed.txt until
+ * the tick has written it. Every e-mail carries the personal unsubscribe link (mail/unsubscribe.php).
  * The link is signed and valid for 14 days. At most one confirmation e-mail an hour to an address, six an hour
  * from one visitor and thirty an hour in all (cmp_signup_limit), so that the box cannot be used to flood a mailbox.
  */
@@ -69,6 +71,7 @@ if (isset($_REQUEST['t'])) {
   }
   if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['action'] ?? '') === 'confirm') {
     cmp_subscribe($dir, $email);
+    try { cmp_sync_subscribed($cfg, $set, $dir); } catch (Throwable $e) { /* stays in subscribed.txt; tried again at the next tick */ }
     cmp_page('You are subscribed', '<p><b>' . cmp_h($email) . '</b> will receive e-mail updates about the SKAA symposium.</p>'
       . '<p class="muted">You can unsubscribe at any time with the link at the bottom of every e-mail.</p>' . $back, 'en');
     exit;

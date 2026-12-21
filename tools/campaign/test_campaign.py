@@ -507,6 +507,21 @@ def main():
         def recipients():
             return int(re.search(r'(\d+) naslovov', sim.get(L['status'])).group(1))
 
+        def book(address):
+            """Number of contacts of the Roundcube address book with this address (deleted ones not counted)."""
+            con = sqlite3.connect(sim.db)
+            n = con.execute('SELECT COUNT(*) FROM contacts WHERE del <> 1 AND lower(email) = ?', (address,)).fetchone()[0]
+            con.close()
+            return n
+
+        def in_group(address, group):
+            con = sqlite3.connect(sim.db)
+            n = con.execute('SELECT COUNT(*) FROM contactgroupmembers m JOIN contactgroups g ON g.contactgroup_id = m.contactgroup_id'
+                            ' JOIN contacts c ON c.contact_id = m.contact_id WHERE g.del <> 1 AND g.name = ? AND c.del <> 1 AND lower(c.email) = ?',
+                            (group, address)).fetchone()[0]
+            con.close()
+            return n == 1
+
         def confirm_link(msg):
             url = re.findall(r'href="([^"]*subscribe\.php[^"]*)"', body_html(msg))[0].replace('&amp;', '&')
             ok(url in body_text(msg), 'the confirmation link is in the plain-text part too')
@@ -530,8 +545,12 @@ def main():
         ok('You are subscribed' in sim.post(SUB, dict(q, action='confirm')), 'the button subscribes')
         sim.post(SUB, dict(q, action='confirm'))
         ok(subscribed() == ['new.person@example.org'], f'stored once, in lower case: {subscribed()}')
+        ok(book('new.person@example.org') == 1 and in_group('new.person@example.org', 'Prijave na spletni strani'),
+           'the sign-up is written into the Roundcube address book straight away, into its own group')
+        with open(subscribed_file, encoding='utf-8') as f:
+            ok(f.read().splitlines()[0].endswith('\tbook'), 'subscribed.txt remembers that the contact is in the address book')
         st = sim.get(L['status'])
-        ok(recipients() == before + 1 and '+ 1 prijavljenih na spletni strani' in st, 'the sign-up is a recipient of the following e-mails')
+        ok(recipients() == before + 1 and 'prijavljenih' not in st, 'the sign-up is a recipient of the following e-mails, as a contact of the address book')
 
         sim.post(SUB, {'email': 'new.person@example.org', 'consent': 'yes'})
         ok(not sim.mail.take(), 'a second request for the same address within the hour sends nothing')
@@ -551,7 +570,8 @@ def main():
         sim.post(SUB, {'email': 'person05@example.com', 'consent': 'yes'})
         _, q5 = confirm_link(sim.mail.take()[0][2])
         sim.post(SUB, dict(q5, action='confirm'))
-        ok('person05@example.com' in subscribed() and recipients() == before + 1, 'an address of the address book is not counted twice')
+        ok('person05@example.com' in subscribed() and recipients() == before + 1 and book('person05@example.com') == 1
+           and in_group('person05@example.com', 'Prijave na spletni strani'), 'an address of the address book gets no second contact, only the group')
 
         with open(os.path.join(sim.data, 'unsubscribed.txt'), 'a', encoding='utf-8') as f:
             f.write('former.reader@example.org\t2027-06-01T10:00:00+02:00\n')
@@ -560,6 +580,40 @@ def main():
         sim.post(SUB, dict(qf, action='confirm'))
         with open(os.path.join(sim.data, 'unsubscribed.txt'), encoding='utf-8') as f:
             ok('former.reader@example.org' not in f.read() and 'former.reader@example.org' in subscribed(), 'a person who had unsubscribed can sign up again')
+
+        ok(book('former.reader@example.org') == 1 and recipients() == before + 2, 'two sign-ups are new contacts of the address book')
+        sim.sql("UPDATE contacts SET del = 1 WHERE lower(email) = 'new.person@example.org'")
+        ok(recipients() == before + 1, 'a sign-up that the organisers delete from the address book receives nothing more')
+        sim.at('2027-11-11 10:30')
+        sim.post(SUB, {'email': 'new.person@example.org', 'consent': 'yes'})
+        _, qn = confirm_link(sim.mail.take()[0][2])
+        sim.post(SUB, dict(qn, action='confirm'))
+        ok(book('new.person@example.org') == 1 and recipients() == before + 2, 'signing up again writes the contact into the address book again')
+
+        os.rename(sim.db, sim.db + '.away')                # no address book file: the sign-up waits in subscribed.txt and is a recipient all the same
+        with open(os.path.join(sim.data, 'recipients.vcf'), 'w') as f:
+            f.write('BEGIN:VCARD\nEMAIL:file.one@example.com\nEND:VCARD\nBEGIN:VCARD\nEMAIL:file.two@example.com\nEND:VCARD\n')
+        sim.post(SUB, {'email': 'no.book@example.org', 'consent': 'yes'})
+        _, qb = confirm_link(sim.mail.take()[0][2])
+        ok('You are subscribed' in sim.post(SUB, dict(qb, action='confirm')), 'signing up works without the address book file')
+        st = sim.get(L['status'])
+        ok('3 naslovov' in st and '+ 1 prijavljenih na spletni strani, ki še niso v adresarju' in st, 'a sign-up that is not in the address book yet is a recipient from subscribed.txt')
+        os.remove(os.path.join(sim.data, 'recipients.vcf'))
+        os.rename(sim.db + '.away', sim.db)
+        ok(book('no.book@example.org') == 0, 'not in the address book before the next tick')
+        ok(sim.tick('2027-11-11 10:45') == ['nothing due'] and not sim.mail.take(), 'the tick that writes the waiting sign-ups sends nothing')
+        ok(book('no.book@example.org') == 1 and in_group('no.book@example.org', 'Prijave na spletni strani') and 'prijavljenih' not in sim.get(L['status']),
+           'the next tick writes the waiting sign-up into the address book')
+
+        sim.campaign['group'] = 'Promo'                    # only a Roundcube group receives the e-mails: the sign-up joins it
+        sim.write_config()
+        sim.post(SUB, {'email': 'promo.fan@example.org', 'consent': 'yes'})
+        _, qp = confirm_link(sim.mail.take()[0][2])
+        sim.post(SUB, dict(qp, action='confirm'))
+        ok(in_group('promo.fan@example.org', 'Promo') and in_group('promo.fan@example.org', 'Prijave na spletni strani') and '4 naslovov' in sim.get(L['status']),
+           'with a Roundcube group set, the sign-up joins that group too and is a recipient')
+        del sim.campaign['group']
+        sim.write_config()
 
         sim.post(SUB, {'email': 'late.person@example.org', 'consent': 'yes'})
         late, ql = confirm_link(sim.mail.take()[0][2])

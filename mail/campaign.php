@@ -51,6 +51,9 @@ if (!$CLI && empty($set['fakeNow']) && is_file($mark) && time() - (int)filemtime
 @set_time_limit(150);
 ignore_user_abort(true);
 
+try { cmp_sync_subscribed($cfg, $set, $dir); }           // sign-ups of the website → the Roundcube address book
+catch (Throwable $e) { cmp_log($dir, 'sign-up sync failed: ' . $e->getMessage()); }
+
 try {
   $did = campaign_tick($cfg, $set, $dir);
   tick_answer(['ok' => true, 'did' => $did]);

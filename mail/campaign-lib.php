@@ -1,6 +1,6 @@
 <?php
 /**
- * SKAA 2027 – scheduled promotional e-mails: shared functions  (version 1.1, 21 December 2026)
+ * SKAA 2027 – scheduled promotional e-mails: shared functions  (version 1.2, 21 December 2026)
  * ------------------------------------------------------------------
  * Used by  mail/campaign.php          the "tick" that cron calls every 15 minutes
  *          mail/campaign-control.php  the links in the organisers' e-mails (status, hold, release, stop, test)
@@ -10,8 +10,9 @@
  * What the system does
  *   - mail/campaigns/schedule.json lists the e-mails (date, time, subject, file) – written by tools/campaign/build_campaigns.py
  *   - recipients = the Roundcube address book of skaa@skaa.si, read fresh at every run
- *     (cPanel keeps it in ~/etc/skaa.si/skaa.rcube.db), plus the people who signed up on the website
- *     and confirmed their address (subscribed.txt), minus the people who unsubscribed
+ *     (cPanel keeps it in ~/etc/skaa.si/skaa.rcube.db), minus the people who unsubscribed; the people who
+ *     sign up on the website and confirm their address are written into that address book straight away
+ *     (group "Prijave na spletni strani") – until that has worked they are recipients from subscribed.txt
  *   - 3 days before the date the organisers get the e-mail as a preview with a "hold" link
  *   - on the date it is sent, one message per recipient, slowly (perRun / perHour), from skaa@skaa.si (no-reply,
  *     Reply-To info@skaa.si), with a personal unsubscribe link
@@ -28,7 +29,8 @@ declare(strict_types=1);
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-const CAMPAIGN_VERSION = '1.1';
+const CAMPAIGN_VERSION = '1.2';
+const CAMPAIGN_SIGNUP_GROUP = 'Prijave na spletni strani';   // Roundcube group of the people who signed up on the website
 const CAMPAIGN_TZ = 'Europe/Ljubljana';
 
 /* ------------------------------------------------------------ config */
@@ -318,7 +320,9 @@ function cmp_read_roundcube(string $file, string $group): array {
  * The recipients: [ 'list' => [email => name], 'source' => text, 'error' => text|null ].
  * 1. the Roundcube address book (SQLite file of the mailbox)
  * 2. else a file put by hand into ~/skaa-mail/campaign/: recipients.vcf (export from Roundcube), recipients.csv or recipients.txt
- * 3. plus, in both cases, the addresses that signed up on the website (subscribed.txt, written by mail/subscribe.php)
+ * 3. plus, in both cases, the sign-ups of the website that are not yet in the address book (subscribed.txt);
+ *    a sign-up that was written into the address book (cmp_sync_subscribed) is a contact like any other: deleted
+ *    there, it receives nothing more
  */
 function cmp_recipients(array $cfg, array $set, string $dir): array {
   $list = []; $source = ''; $error = null;
@@ -353,12 +357,12 @@ function cmp_recipients(array $cfg, array $set, string $dir): array {
   }
   if ($error === null) {
     $web = 0;
-    foreach (array_keys(cmp_subscribed($dir)) as $a) {
-      if ($a === $own || isset($list[$a]) || !filter_var($a, FILTER_VALIDATE_EMAIL)) continue;
+    foreach (cmp_subscribed_rows($dir) as $a => $row) {      // sign-ups not yet written into the address book
+      if ($row['book'] || $a === $own || isset($list[$a]) || !filter_var($a, FILTER_VALIDATE_EMAIL)) continue;
       $list[$a] = '';
       $web++;
     }
-    if ($web > 0) $source .= ' + ' . $web . ' prijavljenih na spletni strani';
+    if ($web > 0) $source .= ' + ' . $web . ' prijavljenih na spletni strani, ki še niso v adresarju';
   }
   if ($error === null && count($list) > (int)$set['maxRecipients']) {
     $error = 'V adresarju je ' . count($list) . ' naslovov, več od varnostne meje ' . (int)$set['maxRecipients'] . ' (nastavitev maxRecipients).';
@@ -397,24 +401,55 @@ function cmp_resubscribe(string $dir, string $email): void {
 
 /* ------------------------------------------------------------ sign-up on the website (mail/subscribe.php) */
 
-/** Addresses that signed up for the updates on the website and confirmed: [email => true]. */
-function cmp_subscribed(string $dir): array {
+/**
+ * The confirmed sign-ups of the website: [email => ['at' => date of the confirmation, 'book' => bool]].
+ * subscribed.txt has one line per address: address, date and – once the contact has been written into the
+ * Roundcube address book (cmp_sync_subscribed) – the word "book". It is the record of who signed up and when.
+ */
+function cmp_subscribed_rows(string $dir): array {
   $f = $dir . '/subscribed.txt';
-  $set = [];
+  $rows = [];
   if (is_file($f)) foreach (file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $l) {
-    $a = strtolower(trim(explode("\t", $l)[0]));
-    if ($a !== '') $set[$a] = true;
+    $p = explode("\t", $l);
+    $a = strtolower(trim($p[0]));
+    if ($a !== '') $rows[$a] = ['at' => trim((string)($p[1] ?? '')), 'book' => trim((string)($p[2] ?? '')) === 'book'];
   }
-  return $set;
+  return $rows;
 }
 
-/** Adds a confirmed sign-up; a person who had unsubscribed receives the e-mails again. */
+/** Addresses that signed up on the website and confirmed: [email => true]. */
+function cmp_subscribed(string $dir): array {
+  return array_fill_keys(array_keys(cmp_subscribed_rows($dir)), true);
+}
+
+/** Changes subscribed.txt under a lock: $change gets the rows and returns the new rows. */
+function cmp_subscribed_update(string $dir, callable $change): void {
+  $lock = fopen($dir . '/subscribed.lock', 'c');
+  if ($lock) flock($lock, LOCK_EX);
+  try {
+    $rows = $change(cmp_subscribed_rows($dir));
+    $out = '';
+    foreach ($rows as $a => $r) $out .= $a . "\t" . $r['at'] . ($r['book'] ? "\tbook" : '') . "\n";
+    file_put_contents($dir . '/subscribed.txt', $out, LOCK_EX);
+  } finally {
+    if ($lock) { flock($lock, LOCK_UN); fclose($lock); }
+  }
+}
+
+/**
+ * Adds a confirmed sign-up; a person who had unsubscribed receives the e-mails again. An address that signed up
+ * before is looked up in the address book again at the next sync (the contact may have been deleted there since).
+ */
 function cmp_subscribe(string $dir, string $email): void {
   $email = strtolower(trim($email));
   if (isset(cmp_unsubscribed($dir)[$email])) cmp_resubscribe($dir, $email);
-  if (isset(cmp_subscribed($dir)[$email])) return;
-  file_put_contents($dir . '/subscribed.txt', $email . "\t" . date('c') . "\n", FILE_APPEND | LOCK_EX);
-  cmp_log($dir, 'signed up ' . $email);
+  $new = false;
+  cmp_subscribed_update($dir, static function (array $rows) use ($email, &$new): array {
+    if (!isset($rows[$email])) { $rows[$email] = ['at' => date('c'), 'book' => false]; $new = true; }
+    else $rows[$email]['book'] = false;
+    return $rows;
+  });
+  cmp_log($dir, ($new ? 'signed up ' : 'signed up again ') . $email);
 }
 
 /** The confirmation link of a sign-up; $day (Ymd) is the day it was asked for – the link expires. */
@@ -454,6 +489,118 @@ function cmp_signup_limit(string $dir, int $now, array $keys, array $max): strin
   flock($h, LOCK_UN);
   fclose($h);
   return $over;
+}
+
+/**
+ * Writes people into the Roundcube address book (the SQLite file of the mailbox): a contact for every address that
+ * is not there yet, and the membership of the given groups (made when missing). $people: [email => date of the
+ * sign-up]. Returns the addresses that are in the address book afterwards. Throws when the file cannot be written
+ * or does not look like a Roundcube address book – nothing is changed then.
+ */
+function cmp_roundcube_add(string $file, array $people, array $groups, string $mailbox): array {
+  if (!class_exists('PDO') || !in_array('sqlite', PDO::getAvailableDrivers(), true)) throw new RuntimeException('PHP on this server has no pdo_sqlite.');
+  if (!is_writable($file) || !is_writable(dirname($file))) throw new RuntimeException('the address book file ' . basename($file) . ' cannot be written');
+  $db = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
+  $cols = [];
+  foreach ($db->query('PRAGMA table_info(contacts)')->fetchAll(PDO::FETCH_ASSOC) as $c) $cols[strtolower((string)$c['name'])] = true;
+  foreach (['contact_id', 'user_id', 'changed', 'del', 'name', 'email', 'firstname', 'surname', 'vcard', 'words'] as $need) {
+    if (!isset($cols[$need])) throw new RuntimeException('unexpected Roundcube table "contacts" (no column ' . $need . ')');
+  }
+  $uid = null;                                           // the Roundcube user the address book belongs to
+  try {
+    $users = $db->query('SELECT user_id, username FROM users')->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($users as $u) if (strtolower((string)$u['username']) === strtolower($mailbox)) $uid = (int)$u['user_id'];
+    if ($uid === null && count($users) === 1) $uid = (int)$users[0]['user_id'];
+  } catch (Throwable $e) { $uid = null; }                // no table "users": taken from the contacts below
+  if ($uid === null) {
+    $r = $db->query('SELECT user_id FROM contacts GROUP BY user_id ORDER BY COUNT(*) DESC LIMIT 1')->fetchColumn();
+    if ($r === false) $r = $db->query('SELECT user_id FROM contactgroups LIMIT 1')->fetchColumn();
+    if ($r === false) throw new RuntimeException('the address book has no Roundcube user yet (open the webmail of ' . $mailbox . ' once)');
+    $uid = (int)$r;
+  }
+  $done = [];
+  $db->exec('BEGIN IMMEDIATE');
+  try {
+    $have = [];
+    foreach ($db->query('SELECT contact_id, email FROM contacts WHERE del <> 1')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+      $a = cmp_first_address((string)$r['email']);
+      if ($a !== '' && !isset($have[$a])) $have[$a] = (int)$r['contact_id'];
+    }
+    $nowSql = gmdate('Y-m-d H:i:s');
+    $gids = [];
+    $find = $db->prepare('SELECT contactgroup_id FROM contactgroups WHERE del <> 1 AND user_id = :u AND name = :n');
+    foreach ($groups as $g) {
+      $find->execute([':u' => $uid, ':n' => $g]);
+      $id = $find->fetchColumn();
+      $find->closeCursor();
+      if ($id === false) {
+        $db->prepare('INSERT INTO contactgroups (user_id, changed, del, name) VALUES (:u, :c, 0, :n)')->execute([':u' => $uid, ':c' => $nowSql, ':n' => $g]);
+        $id = $db->lastInsertId();
+      }
+      $gids[] = (int)$id;
+    }
+    $ins = $db->prepare("INSERT INTO contacts (user_id, changed, del, name, email, firstname, surname, vcard, words) VALUES (:u, :c, 0, '', :e, '', '', :v, :w)");
+    $mem = $db->prepare('INSERT OR IGNORE INTO contactgroupmembers (contactgroup_id, contact_id, created) VALUES (:g, :i, :c)');
+    foreach ($people as $email => $at) {
+      $email = strtolower(trim((string)$email));
+      if (!filter_var($email, FILTER_VALIDATE_EMAIL)) continue;
+      if (!isset($have[$email])) {
+        $vcard = "BEGIN:VCARD\r\nVERSION:3.0\r\nN:;;;;\r\nFN:" . $email . "\r\nEMAIL;TYPE=INTERNET:" . $email
+          . "\r\nNOTE:Signed up on www.skaa.si and confirmed the address on " . substr((string)$at, 0, 10) . "\r\nEND:VCARD";
+        $ins->execute([':u' => $uid, ':c' => $nowSql, ':e' => $email, ':v' => $vcard, ':w' => $email]);
+        $have[$email] = (int)$db->lastInsertId();
+      }
+      foreach ($gids as $g) $mem->execute([':g' => $g, ':i' => $have[$email], ':c' => $nowSql]);
+      $done[] = $email;
+    }
+    $db->exec('COMMIT');
+  } catch (Throwable $e) {
+    try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { /* nothing was open */ }
+    throw $e;
+  }
+  return $done;
+}
+
+/**
+ * Keeps the address book up to date with the sign-ups of the website: every confirmed sign-up that is not yet in the
+ * Roundcube address book is written into it, into the group CAMPAIGN_SIGNUP_GROUP (and the group of the setting
+ * "group", when one is set) – so the address book is the one list the organisers see and edit. Called after every
+ * confirmation (mail/subscribe.php) and at every tick (mail/campaign.php). When the address book cannot be written,
+ * the sign-ups stay recipients from subscribed.txt and are tried again at the next tick.
+ * Returns [number of sign-ups now in the address book, error text or null].
+ */
+function cmp_sync_subscribed(array $cfg, array $set, string $dir): array {
+  $unsub = null;
+  $todo = [];
+  foreach (cmp_subscribed_rows($dir) as $a => $row) {
+    if ($row['book']) continue;
+    if ($unsub === null) $unsub = cmp_unsubscribed($dir);
+    if (!isset($unsub[$a])) $todo[$a] = $row['at'];
+  }
+  if (!$todo) return [0, null];
+  $mark = $dir . '/sign-up-sync.error';
+  try {
+    $db = cmp_address_book_file($cfg, $set);
+    if ($db === '' || !is_file($db)) throw new RuntimeException('there is no address book file ' . $db);
+    $groups = array_values(array_unique(array_filter([CAMPAIGN_SIGNUP_GROUP, (string)$set['group']], 'strlen')));
+    $done = cmp_roundcube_add($db, $todo, $groups, (string)$set['addressBook']);
+  } catch (Throwable $e) {
+    $msg = $e->getMessage();                              // written to the log when it is new, and once a day after that
+    if (!is_file($mark) || (string)file_get_contents($mark) !== $msg || time() - (int)filemtime($mark) > 86400) {
+      file_put_contents($mark, $msg, LOCK_EX);
+      cmp_log($dir, count($todo) . ' sign-up(s) are not in the address book yet (they receive the e-mails all the same): ' . $msg);
+    }
+    return [0, $msg];
+  }
+  @unlink($mark);
+  if ($done) {
+    cmp_subscribed_update($dir, static function (array $rows) use ($done): array {
+      foreach ($done as $a) if (isset($rows[$a])) $rows[$a]['book'] = true;
+      return $rows;
+    });
+    cmp_log($dir, 'address book: ' . count($done) . ' sign-up(s) written – ' . implode(', ', $done));
+  }
+  return [count($done), null];
 }
 
 /** Addresses in a "sent-<id>.txt" / "failed-<id>.txt" file: [email => number of lines]. */
