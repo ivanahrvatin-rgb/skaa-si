@@ -49,12 +49,12 @@
     {
      "file": "programme.html",
      "part": "session:SLAP Lesion",
-     "sha": "e70435133d1bc50670c93088e75882f8bcbca5c97beedf015a506a82fa41aced"
+     "sha": "8606588badacdc85044a5a9a89d199eaec6a7fa9c7ece92795b5e8166be4236e"
     },
     {
      "file": "programme.html",
      "part": "session:Meniscus Tear",
-     "sha": "961d1df257d01fc14230ec40d9307e3c80974bafecfe81ece63c7d327a28c70c"
+     "sha": "96afc624a2624868172c967559172afd5be16f7a1e213572a33ad13c8aeb23ac"
     }
    ]
   },
@@ -74,7 +74,7 @@
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · Shoulder Instability",
-     "sha": "68334306f91e87e7620dd6615f6c0e45e96ab326606c45b0c3a43d34347163e0"
+     "sha": "6641a055209e2db475e15b40c8f3f41f2bb68ea9dd25ee59a246447d4d30e992"
     },
     {
      "file": "registration.html",
@@ -99,7 +99,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
+     "sha": "25bc1d550ba7cc6a33ff35d0b7d4136260928464cc788e12d9ed29b4a0b94b7b"
     },
     {
      "file": "registration.html",
@@ -119,12 +119,7 @@
     {
      "file": "programme.html",
      "part": "session:Frozen Shoulder",
-     "sha": "935e7b2175d3048488cda4c1caa4d8f6f82f615feb44fcc9670352ec4a7a53a3"
-    },
-    {
-     "file": "programme.html",
-     "part": "session:Re-live · Frozen Shoulder",
-     "sha": "8b29b2b899fe1d90fe9c45f91e561358cd36e5508b7195b3376309637ad62ec1"
+     "sha": "74c067e007708205ba26e25f0a643bbfdb70fcb6f3cd12b6c2c7db2892ea359b"
     },
     {
      "file": "registration.html",
@@ -169,12 +164,12 @@
     {
      "file": "programme.html",
      "part": "session:Shoulder Arthroplasty",
-     "sha": "f542514f0fa2b0c981ac6aef986e38d94c67995b122b4444a57badd57cc1906d"
+     "sha": "22d699f92b0aee06475809677d20f0ca97fde63890b2a9a3d1ee60d3ab7609bb"
     },
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · Shoulder Arthroplasty",
-     "sha": "de82a24293267b20c82bc59cff9f1d16d2fd062c257fb257ac4937452f7882d4"
+     "sha": "552899549ac2840370c5e19b55cb06cef02f0cec5ec1a2bee21fc626e18d719d"
     },
     {
      "file": "registration.html",
@@ -224,7 +219,7 @@
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · ACL Reconstruction",
-     "sha": "4054d7895b41c81e8e476deff17f04b6fee0ebf4b02bfc9e70dc028b4a15ee5e"
+     "sha": "67eb69191f5fef90c333c71989df7adbcee6e79531d8833ea2bce196323e01d9"
     },
     {
      "file": "registration.html",
@@ -279,12 +274,7 @@
     {
      "file": "programme.html",
      "part": "session:Knee Arthrosis",
-     "sha": "c7c4ca25b5e5ee479bc695cdbde1c5c0af1b306b4f473fbe10e08e4fab92fa5a"
-    },
-    {
-     "file": "programme.html",
-     "part": "session:Re-live · Knee Arthrosis",
-     "sha": "949938b91ad9bf4191b1915ac8c871d04713411885019de8df59ed2ab8483e7e"
+     "sha": "02730a3479649a2a8b4c5d10c4b3cf5c9da67d1648cea1e79e927694c48a01da"
     },
     {
      "file": "registration.html",
@@ -314,7 +304,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
+     "sha": "25bc1d550ba7cc6a33ff35d0b7d4136260928464cc788e12d9ed29b4a0b94b7b"
     },
     {
      "file": "registration.html",
@@ -334,12 +324,12 @@
     {
      "file": "programme.html",
      "part": "session:Patellar Instability",
-     "sha": "1e6a0c1eb7e51901350a51780b6d04050201cd67338638a9c11adc8cadb561d1"
+     "sha": "ab995d2240dbe40ade49f63c953795842883bed7f28faaed18a887d0153bc3f0"
     },
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · Patellar Instability",
-     "sha": "a1433574248efd806f31684c8dd8555c8e3b9dc72b9e3b841703227da7e087fe"
+     "sha": "e92fa614747347a0871d8a44f78640ca6b6090fce739fe53cb7031c919ce3a62"
     },
     {
      "file": "registration.html",
@@ -364,7 +354,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
+     "sha": "25bc1d550ba7cc6a33ff35d0b7d4136260928464cc788e12d9ed29b4a0b94b7b"
     },
     {
      "file": "registration.html",
@@ -384,7 +374,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
+     "sha": "25bc1d550ba7cc6a33ff35d0b7d4136260928464cc788e12d9ed29b4a0b94b7b"
     },
     {
      "file": "abstracts.html",
@@ -409,7 +399,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
+     "sha": "25bc1d550ba7cc6a33ff35d0b7d4136260928464cc788e12d9ed29b4a0b94b7b"
     },
     {
      "file": "registration.html",
@@ -474,7 +464,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
+     "sha": "25bc1d550ba7cc6a33ff35d0b7d4136260928464cc788e12d9ed29b4a0b94b7b"
     },
     {
      "file": "venue.html",
