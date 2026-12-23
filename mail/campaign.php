@@ -102,7 +102,7 @@ function campaign_tick(array $cfg, array $set, string $dir): array {
     $st = cmp_campaign_state($state, $id);
     if ($st['status'] === 'done' || $st['status'] === 'skipped') continue;
 
-    $sendAt = cmp_send_time($c);
+    $sendAt = cmp_due_time($c, $state);
     $previewAt = $sendAt->modify('-' . (int)$set['previewDays'] . ' days');
     if ($now < $previewAt) break;                                   // sorted by date: nothing later is due either
     $tooLate = $sendAt->modify('+' . (int)$set['maxDelayDays'] . ' days');
@@ -127,9 +127,10 @@ function campaign_tick(array $cfg, array $set, string $dir): array {
       continue;
     }
 
-    /* 2b. not before its time, and not sooner than minPreviewHours after the preview */
+    /* 2b. not before its time, and not sooner than minPreviewHours after the preview –
+           unless the organisers chose "Pošlji zdaj" (send now) in the preview or on the status page */
     $earliest = (new DateTimeImmutable((string)$st['previewAt']))->modify('+' . (int)$set['minPreviewHours'] . ' hours');
-    if ($now < $sendAt || $now < $earliest) continue;
+    if (empty($st['sendNow']) && ($now < $sendAt || $now < $earliest)) continue;
 
     /* 2c. on hold: waits for the organisers; after maxDelayDays it is closed for good */
     if (!empty($st['hold'])) {
@@ -337,7 +338,9 @@ function campaign_preview_mail(array $cfg, array $set, string $dir, string $secr
   $unsub = cmp_unsubscribed($dir);
   $n = 0;
   foreach ($r['list'] as $email => $name) if (!isset($unsub[$email])) $n++;
-  $note = '<b>PREDOGLED.</b> To sporočilo bo v ' . cmp_h(cmp_sl_date($sendAt)) . ' samodejno poslano '
+  $soonest = cmp_now($set)->modify('+' . (int)$set['minPreviewHours'] . ' hours');      // an e-mail whose date is here already waits minPreviewHours
+  $when = $sendAt > $soonest ? $sendAt : $soonest;
+  $note = '<b>PREDOGLED.</b> To sporočilo bo v ' . cmp_h(cmp_sl_date($when)) . ' samodejno poslano '
     . ($r['error'] === null ? '<b>' . $n . '</b> prejemnikom (' . cmp_h($r['source']) . ').' : 'prejemnikom iz adresarja.')
     . ' Če je vse v redu, ni treba storiti ničesar.';
   if ($r['error'] !== null) $note .= '<br><b>Opozorilo:</b> ' . cmp_h($r['error']);
@@ -346,7 +349,9 @@ function campaign_preview_mail(array $cfg, array $set, string $dir, string $secr
       . '). Sporočilo ne bo poslano, dokler ni usklajeno s stranjo ali dokler ne izberete »Pošlji vseeno«.<br>'
       . cmp_button(cmp_admin_url($set, $secret, 'release', (string)$c['id']), 'Pošlji vseeno');
   } else {
-    $note .= '<br>' . cmp_button(cmp_admin_url($set, $secret, 'hold', (string)$c['id']), 'Ustavi to sporočilo', '#b3261e');
+    $note .= ' Če ga želite poslati prej, izberite »Pošlji zdaj«.<br>'
+      . cmp_button(cmp_admin_url($set, $secret, 'now', (string)$c['id']), 'Pošlji zdaj')
+      . cmp_button(cmp_admin_url($set, $secret, 'hold', (string)$c['id']), 'Ustavi to sporočilo', '#b3261e');
   }
   $note .= cmp_button(cmp_admin_url($set, $secret, 'status'), 'Stanje in razpored', '#1f4a52');
   $html = str_replace('{{UNSUBSCRIBE_URL}}', cmp_h($set['baseUrl'] . '/unsubscribe.php?preview=1'), cmp_preview_html($html, $note));
@@ -360,7 +365,7 @@ function campaign_setup_mail(array $cfg, array $set, string $dir, string $secret
   $rows = '';
   foreach (cmp_schedule() as $c) {
     $d = cmp_send_time($c);
-    $rows .= '<tr><td style="padding:4px 12px 4px 0;white-space:nowrap;vertical-align:top">' . $d->format('j. n. Y') . '</td><td style="padding:4px 0">' . cmp_h((string)$c['subject']) . '</td></tr>';
+    $rows .= '<tr><td style="padding:4px 12px 4px 0;white-space:nowrap;vertical-align:top">' . (!empty($c['fromActivation']) && $now > $d ? 'po aktivaciji' : $d->format('j. n. Y')) . '</td><td style="padding:4px 0">' . cmp_h((string)$c['subject']) . '</td></tr>';
   }
   $sample = [];
   foreach (array_slice(array_keys($r['list']), 0, 4) as $a) {

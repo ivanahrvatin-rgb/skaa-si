@@ -283,6 +283,8 @@ def run_until_done(sim, cid, start, max_ticks=40):
 
 def main():
     schedule = json.load(open(os.path.join(ROOT, 'mail', 'campaigns', 'schedule.json'), encoding='utf-8'))['campaigns']
+    ann, schedule = schedule[0], schedule[1:]                                 # the one-off announcement, then the twenty regular e-mails
+    assert ann['id'] == '00-announcement' and ann['date'] == '2026-12-23', ann
     sim = Sim()
     try:
         # --- not configured: nothing happens, pages say so
@@ -304,10 +306,13 @@ def main():
         ok(sorted(m[1] for m in msgs) == sorted(ADMINS), 'the set-up e-mail goes to the organisers only')
         setup = body_html(msgs[0][2])
         ok('<b>59</b> naslovov' in setup, 'set-up e-mail: 57 persons + first of two addresses + bounce = 59 recipients')
-        ok(all(c['subject'] in setup.replace('&amp;', '&') for c in schedule), 'set-up e-mail lists the whole schedule')
+        ok(all(c['subject'] in setup.replace('&amp;', '&') for c in [ann] + schedule), 'set-up e-mail lists the whole schedule')
+        ok('23. 12. 2026' in setup and 'po aktivaciji' not in setup, 'set-up e-mail on 22 December: the announcement with its date')
         ok(msgs[0][0] == 'skaa@skaa.si' and 'skaa@skaa.si' in msgs[0][2]['From'] and 'info@skaa.si' in msgs[0][2]['Reply-To'], 'sender and Reply-To')
         ok(sim.tick('2026-12-22 18:00') == ['waiting for activation'] and not sim.mail.take(), 'no second set-up e-mail on the same day')
-        ok(sim.tick('2026-12-23 10:01') == ['set-up e-mail'] and len(sim.mail.take()) == 2, 'set-up e-mail again the next day')
+        ok(sim.tick('2026-12-23 10:01') == ['set-up e-mail'], 'set-up e-mail again the next day')
+        again = sim.mail.take()
+        ok(len(again) == 2 and 'po aktivaciji' in body_html(again[0][2]), 'after its date the announcement is listed as due after the activation')
         sim.tick('2027-01-08 10:00')                                          # a date of the schedule has passed, but nothing is activated
         ok(all(m[1] in ADMINS for m in sim.mail.take()), 'nothing is sent to recipients before activation')
 
@@ -316,13 +321,26 @@ def main():
         ok(set(L) == {'activate', 'status'}, f'links in the set-up e-mail: {set(L)}')
         sim.get(L['activate'][:-1] + ('0' if L['activate'][-1] != '0' else '1'), expect=403)
         sim.get(L['activate'].replace('a=activate', 'a=stop'), expect=403)
-        sim.at('2026-12-28 09:00')
+        sim.at('2026-12-30 09:00')                                            # a week after the date of the announcement
         sim.get(L['activate'])
         ok(sim.state()['activated'] is None, 'opening the activation link alone must not activate')
-        ok('aktivirano' in sim.click(L['activate']), 'activation')
+        act = sim.click(L['activate'])
+        ok('aktivirano' in act and 'Pošlji zdaj' in act and ann['subject'] in act.replace('&amp;', '&'), 'activation; the page announces the preview of the announcement')
         ok(sim.state()['activated'] is not None, 'activated')
         status = sim.get(L['status'])
         ok('59 naslovov' in status and 'vključeno' in status, 'status page')
+
+        # --- the announcement is dated before the activation: preview at once; sent when the organisers choose "Pošlji zdaj"
+        ok(sim.tick('2026-12-30 09:05') == [f'preview:{ann["id"]}'], 'preview of the announcement right after the activation, although its date passed a week ago')
+        pa = body_html(sim.mail.take()[0][2])
+        ok('Pošlji zdaj' in pa and 'We are pleased to invite you' in pa and 'četrtek, 31. 12. 2026 ob 09:05' in pa, 'the preview says when it would go by itself and offers to send now')
+        ok(sim.tick('2026-12-30 09:20') == ['nothing due'] and not sim.mail.take(), 'by itself not sooner than 24 hours after the preview')
+        sim.get(links(pa)['now'])
+        ok(sim.tick('2026-12-30 09:25') == ['nothing due'] and not sim.mail.take(), 'opening the link alone sends nothing')
+        ok('ob naslednjem zagonu' in sim.click(links(pa)['now']), 'send now')
+        got, _ = run_until_done(sim, ann['id'], '2026-12-30 09:35')
+        ok(sorted(x[1] for x in got if x[1] not in ADMINS) == sorted([f'person{i:02d}@example.com' for i in range(1, 58)] + ['two.first@example.com', 'bounce@example.com']), 'the announcement goes to everybody in the address book')
+        ok([x for x in got if x[1] not in ADMINS][0][2]['Subject'] == ann['subject'], 'subject of the announcement')
 
         # --- e-mail 1: preview 3 days before, then batches of 20, at most 60 an hour
         c1 = schedule[0]

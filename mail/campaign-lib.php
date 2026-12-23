@@ -1,6 +1,6 @@
 <?php
 /**
- * SKAA 2027 – scheduled promotional e-mails: shared functions  (version 1.2, 21 December 2026)
+ * SKAA 2027 – scheduled promotional e-mails: shared functions  (version 1.3, 23 December 2026)
  * ------------------------------------------------------------------
  * Used by  mail/campaign.php          the "tick" that cron calls every 15 minutes
  *          mail/campaign-control.php  the links in the organisers' e-mails (status, hold, release, stop, test)
@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-const CAMPAIGN_VERSION = '1.2';
+const CAMPAIGN_VERSION = '1.3';
 const CAMPAIGN_SIGNUP_GROUP = 'Prijave na spletni strani';   // Roundcube group of the people who signed up on the website
 const CAMPAIGN_TZ = 'Europe/Ljubljana';
 
@@ -196,6 +196,17 @@ function cmp_find_campaign(string $id): ?array {
 
 function cmp_send_time(array $c): DateTimeImmutable {
   return new DateTimeImmutable($c['date'] . ' ' . $c['time'], new DateTimeZone(CAMPAIGN_TZ));
+}
+
+/* When an e-mail is due. An e-mail marked "fromActivation" (the general announcement) is due from its date or from the moment
+   the sending was activated, whichever is later, so it is not skipped when the system is set up after its date. */
+function cmp_due_time(array $c, array $state): DateTimeImmutable {
+  $t = cmp_send_time($c);
+  if (!empty($c['fromActivation']) && !empty($state['activated'])) {
+    $a = (new DateTimeImmutable((string)$state['activated']))->setTimezone(new DateTimeZone(CAMPAIGN_TZ));
+    if ($a > $t) $t = $a;
+  }
+  return $t;
 }
 
 function cmp_campaign_html(array $c): string {

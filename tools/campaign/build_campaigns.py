@@ -191,6 +191,7 @@ FACTS = {
     'abstracts.html': ['30 September 2027', '23:59 CET', '15 October 2027', '22 October 2027', '500 words', '20 words', 'COBISS',
                        'two-week fellowship', 'four highest-scoring abstracts', '5-minute presentation', 'e-posters', 'up to three abstracts as presenting author', 'up to 8 authors',
                        'Shoulder orthopaedics', 'Knee orthopaedics', 'Rehabilitation', 'abstracts@skaa.si'],
+    'about.html': ['no translation will be provided'],
     'venue.html': ['Grand Hotel Bernardin', 'Obala 2, 6320 Portorož, Slovenia', 'about 120 km', 'about 36 km', 'e-vignette',
                    'Trieste (TRS, about 75 km)', 'Ljubljana (LJU, about 140 km)', 'Venice Marco Polo (VCE, about 190 km)', 'Venice Treviso (TSF, about 180 km)',
                    'Pula (about 90 km)', 'Zagreb (about 260 km)', 'about 1.5 km', 'Koper and Trieste', 'Hotel Histrion and Hotel Vile Park',
@@ -462,7 +463,7 @@ STYLE = """<style>
 HERO_ALT = 'SKAA 2027 – Shoulder Knee Arthroscopy to Arthroplasty Symposium · 4–5 November 2027 · Hotel Bernardin, Portorož, Slovenia'
 
 
-def page(subject, preheader, strip, body, closing, prelim=False):
+def page(subject, preheader, strip, body, closing, prelim=False, audience='a past participant, faculty member or contact'):
     tail = (p(closing, '26px 0 12px') + p('Kind regards,<br><strong>SKAA 2027 Organising Committee</strong>', '0 0 14px' if prelim else '0 0 22px')
             + (f'<p style="margin:0 0 22px;font-size:13px;line-height:1.5;color:#527178">{PRELIM}</p>' if prelim else ''))
     return f"""<!DOCTYPE html>
@@ -502,7 +503,7 @@ Teja Kučina &nbsp;·&nbsp; <a href="mailto:info@skaa.si" style="color:#aee7ee">
 <!--[if mso]></td></tr></table><![endif]-->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;margin:0 auto">
 <tr><td align="center" style="padding:14px 18px 0;{B};font-size:12px;line-height:1.5;color:#527178">
-You are receiving this message as a past participant, faculty member or contact of the SKAA symposium. Please do not reply to it – it was sent from an address that is not monitored. For any questions, contact the symposium secretariat at <a href="mailto:info@skaa.si" style="color:#527178">info@skaa.si</a>. If you no longer wish to receive our updates, <a href="{{{{UNSUBSCRIBE_URL}}}}" style="color:#527178">unsubscribe here</a>.
+You are receiving this message as {audience} of the SKAA symposium. Please do not reply to it – it was sent from an address that is not monitored. For any questions, contact the symposium secretariat at <a href="mailto:info@skaa.si" style="color:#527178">info@skaa.si</a>. If you no longer wish to receive our updates, <a href="{{{{UNSUBSCRIBE_URL}}}}" style="color:#527178">unsubscribe here</a>.
 </td></tr>
 </table>
 </td></tr>
@@ -538,6 +539,34 @@ def to_text(doc):
 
 
 # ------------------------------------------------------------------ the e-mails
+
+def mail_announcement(people, date):
+    """The general invitation – the first e-mail of the series."""
+    if len(people) <= 30:
+        raise SystemExit('faculty-data.js: the announcement says "30+ speakers"')
+    what = WHY[:3] + [('30+ speakers', 'International faculty of surgeons, sports medicine physicians and physiotherapists')]
+    body = (p('We are pleased to invite you to <strong>SKAA 2027</strong>. Preparations for the symposium are well under way and registration is now open.', '0 0 22px')
+            + title_block('Shoulder & Knee Arthroscopy to Arthroplasty Symposium', 'From Injury to Play!', '4–5 November 2027', 'Grand Hotel Bernardin, Portorož, Slovenia')
+            + p('We will follow the patient through the whole journey – from injury and diagnosis, through surgery and rehabilitation, to the return to sport.', '0 0 26px')
+            + h2('What to expect', top=0) + boxes2x2(what)
+            + h2('Registration', top=14) + fee_table(0)
+            + p('The fee covers the scientific sessions on both days, lunches and coffee breaks, and the conference dinner on 4 November. '
+                '<strong>Registration at the venue will not be possible.</strong>', '14px 0 16px')
+            + buttons((f'{SITE}/registration.html', 'Register now'), top=0)
+            + h2('Call for poster abstracts')
+            + p('Submission deadline: <strong>30 September 2027</strong>. Three categories:', '0 0 10px')
+            + chips(['Shoulder orthopaedics', 'Knee orthopaedics', 'Rehabilitation'])
+            + note('Best Poster Awards', 'The author of the best poster in each category receives a <strong>two-week fellowship with the SKAA faculty</strong>.', top=0)
+            + '<div style="margin:16px 0 0;font-size:0;line-height:0">' + button(f'{SITE}/abstracts.html', 'Guidelines and submission', False) + '</div>'
+            + p('The official language of the symposium is English (no translation). The programme and all updates are available at '
+                + link(SITE, 'www.skaa.si') + '.', '28px 0 0'))
+    return dict(subject='SKAA 2027 – From Injury to Play! · 4–5 November 2027, Portorož',
+                preheader='Registration is open – early bird fee until 31 May 2027. Poster abstracts until 30 September 2027.',
+                strip='Registration is now open &nbsp;·&nbsp; Early bird until 31 May 2027',
+                body=body, closing='We look forward to seeing you in Portorož.',
+                audience='a contact',       # the organisers asked that this e-mail does not refer to attendance at an earlier symposium
+                sources=[src('registration.html'), src('abstracts.html'), src('faculty-data.js', 'names')])
+
 
 def mail_battle(b, all_battles, date):
     t = b.topic
@@ -878,7 +907,8 @@ def mail_last_call(date):
                 sources=[src('registration.html'), src('venue.html')])
 
 
-# ------------------------------------------------------------------ the schedule: first and third Thursday of the month, 7 January – 21 October 2027
+# ------------------------------------------------------------------ the schedule: the general announcement (23 December 2026), then the first and
+#                                                                    third Thursday of the month, 7 January – 21 October 2027
 
 def plan(days, all_battles, people):
     B = {b.n: b for b in all_battles}
@@ -886,6 +916,7 @@ def plan(days, all_battles, people):
         raise SystemExit(f'programme.html: expected six battles, found {len(B)}')
     d = datetime.date
     return [
+        ('00-announcement',          d(2026, 12, 23), lambda dt: mail_announcement(people, dt)),   # one-off, sent as soon as the organisers choose "Pošlji zdaj" in its preview
         ('01-abstracts-call',        d(2027, 1, 7),   lambda dt: mail_abstracts_call(dt)),
         ('02-battle-1',              d(2027, 1, 21),  lambda dt: mail_battle(B[1], all_battles, dt)),
         ('03-programme',             d(2027, 2, 4),   lambda dt: mail_programme(days, dt)),
@@ -917,17 +948,20 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     schedule = []
     for cid, date, make in plan(days, all_battles, people):
-        if date.weekday() != 3:
+        if date.weekday() != 3 and not cid.startswith('00-'):
             raise SystemExit(f'{cid}: {date} is not a Thursday')
         m = make(date)
-        doc = page(m['subject'], m['preheader'], m['strip'], m['body'], m['closing'], m.get('prelim', False))
+        doc = page(m['subject'], m['preheader'], m['strip'], m['body'], m['closing'], m.get('prelim', False), **({'audience': m['audience']} if 'audience' in m else {}))
         if doc.count('{{UNSUBSCRIBE_URL}}') != 1:
             raise SystemExit(f'{cid}: the unsubscribe link is missing')
         with open(os.path.join(OUT, cid + '.html'), 'w', encoding='utf-8') as f:
             f.write(doc)
         with open(os.path.join(OUT, cid + '.txt'), 'w', encoding='utf-8') as f:
             f.write(to_text(doc))
-        schedule.append({'id': cid, 'date': date.isoformat(), 'time': SEND_TIME, 'subject': m['subject'], 'file': cid + '.html', 'text': cid + '.txt', 'sources': m['sources']})
+        entry = {'id': cid, 'date': date.isoformat(), 'time': SEND_TIME, 'subject': m['subject'], 'file': cid + '.html', 'text': cid + '.txt', 'sources': m['sources']}
+        if cid.startswith('00-'):
+            entry['fromActivation'] = True      # due from its date or from the activation of the sending, whichever is later – never skipped for being set up late
+        schedule.append(entry)
         print(f'{date:%a %d %b %Y}  {cid:26s} {m["subject"]}')
     # e-mails that are no longer in the plan
     keep = {c['file'] for c in schedule} | {c['text'] for c in schedule} | {'schedule.json', '.htaccess'}

@@ -2,7 +2,9 @@
 
 Twenty e-mails go out automatically from `skaa@skaa.si` (a no-reply address, Reply-To `info@skaa.si`) to the
 Roundcube address book of that mailbox: the first and third Thursday of every month at 10:00, from 7 January
-to 21 October 2027. Three days before each one the organisers get it as a preview and can hold it.
+to 21 October 2027. Before them comes the general announcement (`00-announcement`, dated 23 December 2026): its
+preview arrives as soon as the sending is activated, and it goes out when the organisers choose "Pošlji zdaj"
+(send now) in that preview, or by itself 24 hours later. Three days before each one the organisers get it as a preview and can hold it.
 
 ## Files
 
@@ -12,7 +14,7 @@ to 21 October 2027. Three days before each one the organisers get it as a previe
 | `tools/campaign/test_campaign.py` | end-to-end test on a simulated server (PHP built-in server, fake mail server, simulated clock) |
 | `mail/campaigns/` | the e-mails (`.html`, `.txt`) and `schedule.json` – generated, do not edit by hand |
 | `mail/campaign.php` | the tick that cron calls every 15 minutes |
-| `mail/campaign-control.php` | the organisers' links: status, activate, hold, release, stop, test |
+| `mail/campaign-control.php` | the organisers' links: status, activate, hold, release, send now, stop, test |
 | `mail/unsubscribe.php` | the unsubscribe link of every e-mail |
 | `mail/subscribe.php` | the sign-up box "SKAA updates by e-mail" on the home page (`index.html`, section `#updates`) |
 | `mail/campaign-lib.php` | shared code, with the description of how it all works |

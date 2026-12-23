@@ -6,6 +6,7 @@
  *   a=status              the schedule and what has been sent
  *   a=activate            allow the system to send (once, after the set-up e-mail)
  *   a=hold&id=…           do not send this e-mail until it is released
+ *   a=now&id=…            send this e-mail at the next run instead of waiting for its date (only after its preview)
  *   a=release&id=…        send it after all (also accepts the changed website pages it was held for)
  *   a=stop / a=resume     stop / continue everything
  *   a=test&id=…           send this e-mail to the organisers now, as a test
@@ -26,7 +27,7 @@ $secret = cmp_secret($dir);
 $a  = (string)($_REQUEST['a'] ?? '');
 $id = (string)($_REQUEST['id'] ?? '');
 $t  = (string)($_REQUEST['t'] ?? '');
-$actions = ['status', 'activate', 'hold', 'release', 'stop', 'resume', 'test'];
+$actions = ['status', 'activate', 'hold', 'release', 'now', 'stop', 'resume', 'test'];
 if (!in_array($a, $actions, true) || !hash_equals(cmp_token($secret, 'admin', $a, $id), $t)) {
   usleep(300000);
   http_response_code(403);
@@ -34,7 +35,7 @@ if (!in_array($a, $actions, true) || !hash_equals(cmp_token($secret, 'admin', $a
   exit;
 }
 $campaign = $id !== '' ? cmp_find_campaign($id) : null;
-if (in_array($a, ['hold', 'release', 'test'], true) && !$campaign) { http_response_code(404); cmp_page('Sporočila ni v razporedu', '<p>Tega sporočila ni več v razporedu.</p>'); exit; }
+if (in_array($a, ['hold', 'release', 'now', 'test'], true) && !$campaign) { http_response_code(404); cmp_page('Sporočila ni v razporedu', '<p>Tega sporočila ni več v razporedu.</p>'); exit; }
 
 $statusLink = '<p><a class="btn ghost" href="' . cmp_h(cmp_admin_url($set, $secret, 'status')) . '">Stanje in razpored</a></p>';
 
@@ -61,7 +62,7 @@ if ($a === 'status') {
   foreach (cmp_schedule() as $c) {
     $cid = (string)$c['id'];
     $st = cmp_campaign_state($state, $cid);
-    $d = cmp_send_time($c);
+    $d = cmp_due_time($c, $state);
     $label = ['pending' => 'čaka', 'sending' => 'pošiljanje poteka', 'done' => 'poslano', 'skipped' => 'preskočeno'][$st['status']] ?? $st['status'];
     if ($st['status'] === 'pending' && $st['previewAt']) $label = 'predogled poslan';
     if (!empty($st['partial'])) $label = 'poslano delno, nato prekinjeno';
@@ -80,6 +81,7 @@ if ($a === 'status') {
       } else {
         $changed = cmp_changed_sources($c, $state);
         if ($changed) $label .= '<br><span style="color:#b3261e">stran se je spremenila: ' . cmp_h(implode('; ', array_column($changed, 'label'))) . '</span>';
+        if ($st['status'] === 'pending' && $st['previewAt'] && empty($st['sendNow'])) $links .= '<a href="' . cmp_h(cmp_admin_url($set, $secret, 'now', $cid)) . '">pošlji zdaj</a> · ';
         $links .= '<a href="' . cmp_h(cmp_admin_url($set, $secret, 'hold', $cid)) . '">ustavi</a> · ';
       }
     }
@@ -103,6 +105,7 @@ $titles = [
   'release'  => ['Pošlji vseeno', 'Sporočilo »' . $subject . '« bo poslano po razporedu oziroma ob naslednjem zagonu, če je datum že mimo. Spremembe spletne strani, zaradi katerih je bilo zadržano, s tem potrdite kot nepomembne za to sporočilo.', 'Pošlji vseeno'],
   'stop'     => ['Ustavi vse pošiljanje', 'Sistem ne bo poslal ničesar, dokler pošiljanja ne nadaljujete.', 'Ustavi vse'],
   'resume'   => ['Nadaljuj pošiljanje', 'Sistem bo spet pošiljal po razporedu.', 'Nadaljuj'],
+  'now'      => ['Pošlji zdaj', 'Sporočilo »' . $subject . '« bo poslano vsem prejemnikom v adresarju ob naslednjem zagonu (v nekaj minutah), ne glede na predvideni datum.', 'Pošlji zdaj'],
   'test'     => ['Poskusno sporočilo', 'Sporočilo »' . $subject . '« bo zdaj poslano samo organizatorjem (' . implode(', ', $set['admins']) . ').', 'Pošlji poskusno'],
 ];
 
@@ -129,7 +132,7 @@ if ($a === 'activate') {
   $next = null;
   foreach (cmp_schedule() as $c) { if (cmp_campaign_state($state, (string)$c['id'])['status'] === 'pending') { $next = $c; break; } }
   $done = '<div class="ok"><b>Samodejno pošiljanje je aktivirano.</b></div>'
-    . ($next ? '<p>Naslednje sporočilo: <b>' . cmp_h((string)$next['subject']) . '</b>, ' . cmp_h(cmp_sl_date(cmp_send_time($next))) . '. Predogled dobite ' . (int)$set['previewDays'] . ' dni prej.</p>' : '');
+    . ($next ? '<p>Naslednje sporočilo: <b>' . cmp_h((string)$next['subject']) . '</b>, ' . (cmp_due_time($next, $state) <= $now ? 'predogled dobite v nekaj minutah; v njem ga lahko z gumbom »Pošlji zdaj« takoj pošljete vsem.</p>' : cmp_h(cmp_sl_date(cmp_due_time($next, $state))) . '. Predogled dobite ' . (int)$set['previewDays'] . ' dni prej.</p>') : '');
 } elseif ($a === 'hold') {
   $st = cmp_campaign_state($state, $id);
   if ($st['status'] === 'done' || $st['status'] === 'skipped') {
@@ -141,12 +144,26 @@ if ($a === 'activate') {
       . '<p><a class="btn" href="' . cmp_h(cmp_admin_url($set, $secret, 'release', $id)) . '">Sprosti</a></p>'
       . '<p class="muted">Če ostane ustavljeno dlje kot ' . (int)$set['maxDelayDays'] . ' dni po datumu, bo preskočeno.</p>';
   }
+} elseif ($a === 'now') {
+  $st = cmp_campaign_state($state, $id);
+  if ($st['status'] === 'done' || $st['status'] === 'skipped') {
+    $done = '<div class="warn">Sporočilo je že ' . ($st['status'] === 'done' ? 'poslano' : 'preskočeno') . '.</div>';
+  } elseif ($st['status'] === 'sending') {
+    $done = '<div class="ok">Sporočilo se že pošilja.</div>';
+  } elseif (empty($st['previewAt'])) {
+    $done = '<div class="warn">Predogled tega sporočila še ni bil poslan. Takoj ga je mogoče poslati šele po predogledu; do takrat uporabite »poskusno meni«.</div>';
+  } else {
+    $st['sendNow'] = true;
+    $state['campaigns'][$id] = $st; cmp_state_save($dir, $state); cmp_log($dir, 'send now ' . $id . ' by the organisers');
+    $done = '<div class="ok"><b>Pošiljanje se začne ob naslednjem zagonu</b> (v nekaj minutah; sporočila odhajajo med ' . cmp_h((string)$set['sendFrom']) . ' in ' . cmp_h((string)$set['sendUntil']) . ', največ ' . (int)$set['perHour'] . ' na uro).</div>'
+      . ($st['hold'] ? '<div class="warn">Sporočilo je še zadržano – najprej ga sprostite.</div>' : '');
+  }
 } elseif ($a === 'release') {
   $st = cmp_campaign_state($state, $id);
   foreach (cmp_changed_sources($campaign, $state) as $x) $state['ack'][$x['key']] = $x['now'];   // accepted as they are now
   $st['hold'] = null; $st['holdNote'] = '';
   $state['campaigns'][$id] = $st; cmp_state_save($dir, $state); cmp_log($dir, 'release ' . $id . ' by the organisers');
-  $done = '<div class="ok"><b>Sporočilo je sproščeno.</b> Poslano bo ' . ($now >= cmp_send_time($campaign) ? 'ob naslednjem zagonu (v nekaj minutah).' : cmp_h(cmp_sl_date(cmp_send_time($campaign))) . '.') . '</div>';
+  $done = '<div class="ok"><b>Sporočilo je sproščeno.</b> Poslano bo ' . ($now >= cmp_due_time($campaign, $state) ? 'ob naslednjem zagonu (v nekaj minutah).' : cmp_h(cmp_sl_date(cmp_due_time($campaign, $state))) . '.') . '</div>';
 } elseif ($a === 'stop') {
   file_put_contents($dir . '/STOP', $now->format('c') . "\n"); cmp_log($dir, 'STOP by the organisers');
   $done = '<div class="warn"><b>Vse pošiljanje je ustavljeno.</b></div><p><a class="btn" href="' . cmp_h(cmp_admin_url($set, $secret, 'resume')) . '">Nadaljuj</a></p>';
@@ -155,7 +172,7 @@ if ($a === 'activate') {
   $done = '<div class="ok"><b>Pošiljanje se nadaljuje po razporedu.</b></div>';
 } elseif ($a === 'test') {
   try {
-    $note = '<b>POSKUSNO SPOROČILO</b> – poslano samo organizatorjem. Po razporedu gre vsem v ' . cmp_h(cmp_sl_date(cmp_send_time($campaign))) . '.';
+    $note = '<b>POSKUSNO SPOROČILO</b> – poslano samo organizatorjem. Po razporedu gre vsem v ' . cmp_h(cmp_sl_date(cmp_due_time($campaign, $state))) . '.';
     $html = str_replace('{{UNSUBSCRIBE_URL}}', cmp_h($set['baseUrl'] . '/unsubscribe.php?preview=1'), cmp_preview_html(cmp_campaign_html($campaign), $note));
     $n = cmp_notify($cfg, $set, $dir, '[SKAA pošta] Poskusno: ' . $campaign['subject'], $html);
     $done = $n ? '<div class="ok"><b>Poskusno sporočilo je poslano</b> na: ' . cmp_h(implode(', ', $set['admins'])) . '.</div>' : '<div class="warn">Pošiljanje ni uspelo – glejte campaign.log.</div>';

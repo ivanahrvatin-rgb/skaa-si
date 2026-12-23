@@ -3,6 +3,32 @@
  "timezone": "Europe/Ljubljana",
  "campaigns": [
   {
+   "id": "00-announcement",
+   "date": "2026-12-23",
+   "time": "10:00",
+   "subject": "SKAA 2027 – From Injury to Play! · 4–5 November 2027, Portorož",
+   "file": "00-announcement.html",
+   "text": "00-announcement.txt",
+   "sources": [
+    {
+     "file": "registration.html",
+     "part": "content",
+     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    },
+    {
+     "file": "abstracts.html",
+     "part": "content",
+     "sha": "c266eda49567e593a59d142ed4ee0960adc656aa15d9823814b85a7edc5a4c28"
+    },
+    {
+     "file": "faculty-data.js",
+     "part": "names",
+     "sha": "8f9febc3fd4f56cb9f912f7ad33a8cdf5fead7a9c6e057aa6dc8b15aa37f05b3"
+    }
+   ],
+   "fromActivation": true
+  },
+  {
    "id": "01-abstracts-call",
    "date": "2027-01-07",
    "time": "10:00",
