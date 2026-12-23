@@ -12,3 +12,12 @@ Pages 3 (Faculty), 4 (Day 1) and 5 (Day 2) are generated from the website source
 Texts of the faculty page (how the symposium works, scientific programme) live in build_pages.py.
 When the static pages change (fees, venue, call for abstracts), replace base.pdf with a PDF that has
 them right, or extend build_pages.py. This folder is not deployed to public_html (.cpanel.yml).
+
+When the number of battles or the topics change, two static pages change too: the cover says
+"N live battles" and the welcome page lists the "Main topics" of both days. Set the three texts at
+the top of patch_base.py and run it before merge.py – it prints them over the old ones in base.pdf:
+
+  python3 patch_base.py    # base.pdf pages 1 and 2 (needs node + playwright, fonts Inter and Inter Display)
+
+After every build look at the day pages: they are sized for 40 rows a day (pages.css) and a longer
+day would run into the footer without any warning.

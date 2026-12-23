@@ -24,6 +24,11 @@ preview arrives as soon as the sending is activated, and it goes out when the or
 
 * The programme e-mails (battles, re-live surgery, rehabilitation, programme at a glance, scoreboard, poster
   battle) take names, titles and times straight from `programme.html`; the faculty e-mail from `faculty-data.js`.
+* The number of battles ("Battle 3 of 8", "eight live battles") is counted on `programme.html`. A battle whose
+  team leaders still read "To be announced" has no e-mail of its own and appears in the lists of the others as
+  "Teams to be announced". The six battle e-mails go to the six battles with announced leaders, in programme
+  order; when a seventh is announced the build stops and asks for a line in `plan()` (state of 23 December 2026:
+  SLAP Lesion and Meniscus Tear are waiting).
 * Fees, deadlines, abstract rules and the venue text are constants in `build_campaigns.py`. The build stops
   with a message when a page no longer says the same (`FACTS`).
 * `schedule.json` stores a fingerprint of every page (or programme block) an e-mail was written from. On the

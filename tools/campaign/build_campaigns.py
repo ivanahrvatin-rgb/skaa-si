@@ -143,11 +143,18 @@ def parse_programme():
     return days
 
 
+TBA = 'To be announced'                      # the placeholder programme.html uses until team leaders or a jury are known
+
+
 class Battle:
     def __init__(self, n, topic, relive):
         self.n, self.topic, self.relive = n, topic, relive
         self.day = topic.day
         self.row = topic.battle
+
+    @property
+    def announced(self):
+        return TBA not in (self.row.ortho, self.row.physio)
 
 
 def battles(days):
@@ -158,6 +165,20 @@ def battles(days):
                 nxt = day.sessions[i + 1] if i + 1 < len(day.sessions) else None
                 out.append(Battle(len(out) + 1, sess, nxt if nxt and nxt.kind == 'relive' else None))
     return out
+
+
+COUNT = {'battles': 0}                       # set in main() from programme.html
+WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+ORDINALS = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth']
+
+
+def nb():
+    """The number of live battles on the programme, as a word: 'eight'."""
+    return WORDS[COUNT['battles']]
+
+
+def teams(row):
+    return 'Teams to be announced' if TBA in (row.ortho, row.physio) else f'{row.ortho} vs {row.physio}'
 
 
 def sentence(title):
@@ -334,7 +355,7 @@ def card(title, sub, rows, accent='#2a8a99', top=0):
 
 def battle_cell(row):
     return (f'<div style="{D};font-weight:800;font-size:10.5px;line-height:1.4;letter-spacing:1.3px;text-transform:uppercase;color:#2a8a99">Battle · Fastest Way to Return to Play!</div>'
-            f'<div style="font-weight:600;color:#1f4a52">{e(row.ortho)} vs {e(row.physio)}</div>'
+            f'<div style="font-weight:600;color:#1f4a52">{e(teams(row))}</div>'
             f'<div style="font-size:14px;color:#527178">Orthopaedics team vs Physiotherapy team</div>')
 
 
@@ -402,10 +423,11 @@ def fee_table(highlight):
     return ''.join(out)
 
 
-WHY = [('Single track', 'Case-based programme in one room – Day&nbsp;1 shoulder, Day&nbsp;2 knee'),
-       ('6 live battles', 'Orthopaedics team vs Physiotherapy team, with the audience voting'),
-       ('Re-live surgery', 'Paired with the matching rehabilitation'),
-       ('Poster battles', 'Best Poster Awards: a two-week fellowship with the SKAA faculty')]
+def why():
+    return [('Single track', 'Case-based programme in one room – Day&nbsp;1 shoulder, Day&nbsp;2 knee'),
+            (f'{COUNT["battles"]} live battles', 'Orthopaedics team vs Physiotherapy team, with the audience voting'),
+            ('Re-live surgery', 'Paired with the matching rehabilitation'),
+            ('Poster battles', 'Best Poster Awards: a two-week fellowship with the SKAA faculty')]
 
 INCLUDED = ['All scientific sessions on both days – lectures, Orthopaedics vs Physiotherapy battles, re-live surgery and the Poster Battles',
             'Exhibition and networking area',
@@ -544,7 +566,7 @@ def mail_announcement(people, date):
     """The general invitation – the first e-mail of the series."""
     if len(people) <= 30:
         raise SystemExit('faculty-data.js: the announcement says "30+ speakers"')
-    what = WHY[:3] + [('30+ speakers', 'International faculty of surgeons, sports medicine physicians and physiotherapists')]
+    what = why()[:3] + [('30+ speakers', 'International faculty of surgeons, sports medicine physicians and physiotherapists')]
     body = (p('We are pleased to invite you to <strong>SKAA 2027</strong>. Preparations for the symposium are well under way and registration is now open.', '0 0 22px')
             + title_block('Shoulder & Knee Arthroscopy to Arthroplasty Symposium', 'From Injury to Play!', '4–5 November 2027', 'Grand Hotel Bernardin, Portorož, Slovenia')
             + p('We will follow the patient through the whole journey – from injury and diagnosis, through surgery and rehabilitation, to the return to sport.', '0 0 26px')
@@ -570,18 +592,21 @@ def mail_announcement(people, date):
 
 def mail_battle(b, all_battles, date):
     t = b.topic
+    both = 'the Orthopaedics team and the Physiotherapy team each argue for their fastest way back to play – and everyone in the room votes.'
+    ordinal = ORDINALS[b.n]
     intros = {
-        'Shoulder Instability': 'Day 1 of SKAA 2027 opens with shoulder instability. In the first of six live battles, the Orthopaedics team and the Physiotherapy team each argue for their fastest way back to play – and everyone in the room votes.',
-        'Frozen Shoulder': 'The second live battle of SKAA 2027 takes on frozen shoulder. The Orthopaedics team and the Physiotherapy team each argue for their fastest way back to play – and everyone in the room votes.',
-        'Shoulder Arthroplasty': 'The afternoon of Day 1 belongs to shoulder arthroplasty. In the third live battle of SKAA 2027, the Orthopaedics team and the Physiotherapy team each argue for their fastest way back to play – and everyone in the room votes.',
-        'ACL Injury': 'Day 2 of SKAA 2027 opens with the ACL. In the fourth live battle, the Orthopaedics team and the Physiotherapy team each argue for their fastest way back to play – and everyone in the room votes.',
-        'Knee Arthrosis': 'The fifth live battle of SKAA 2027 takes on knee arthrosis. The Orthopaedics team and the Physiotherapy team each argue for their fastest way back to play – and everyone in the room votes.',
-        'Patellar Instability': 'The sixth and final live battle of SKAA 2027 is patellar instability – the last points on the Orthopaedics vs Physiotherapy scoreboard before the overall winner is announced at the closing. Both teams argue for their fastest way back to play, and everyone in the room votes.',
+        'Shoulder Instability': f'Day 1 of SKAA 2027 opens with shoulder instability. In the {ordinal} of {nb()} live battles, {both}',
+        'Shoulder Arthroplasty': f'The afternoon of Day 1 belongs to shoulder arthroplasty. In the {ordinal} live battle of SKAA 2027, {both}',
+        'ACL Injury': f'Day 2 of SKAA 2027 opens with the ACL. In the {ordinal} live battle, {both}',
     }
-    intro = intros.get(t.title, f'Live battle {b.n} of 6 at SKAA 2027: {lower(t.title)}. The Orthopaedics team and the Physiotherapy team each argue for their fastest way back to play – and everyone in the room votes.')
+    if b is all_battles[-1]:
+        intro = (f'The {ordinal} and final live battle of SKAA 2027 is {lower(t.title)} – the last points on the Orthopaedics vs Physiotherapy scoreboard before the overall winner '
+                 'is announced at the closing. Both teams argue for their fastest way back to play, and everyone in the room votes.')
+    else:
+        intro = intros.get(t.title, f'The {ordinal} live battle of SKAA 2027 takes on {lower(t.title)}. {both[0].upper()}{both[1:]}')
     jury = lambda s: f'<strong style="color:#1b3338;font-weight:600">Expert jury:</strong> {e(s.jury)}' if s.jury else ''
     body = (p(intro, '0 0 22px')
-            + title_block(f'SKAA 2027 · Live battle {b.n} of 6', t.title, f'{b.day.date} · {b.row.time}', 'Grand Hotel Bernardin, Portorož, Slovenia')
+            + title_block(f'SKAA 2027 · Live battle {b.n} of {COUNT["battles"]}', t.title, f'{b.day.date} · {b.row.time}', 'Grand Hotel Bernardin, Portorož, Slovenia')
             + vs_card(b.row.ortho, b.row.physio)
             + h2('How the session unfolds')
             + card(t.title, jury(t), session_rows(t))
@@ -589,7 +614,7 @@ def mail_battle(b, all_battles, date):
             + note('You vote', VOTE)
             + buttons((f'{SITE}/registration.html', 'Register now'), (f'{SITE}/programme.html', 'Full programme'))
             + small(e(fee_line(date)))
-            + h2('All six battles'))
+            + h2(f'All {nb()} battles'))
     for day in sorted({x.day for x in all_battles}, key=lambda d: d.n):
         mine = [x for x in all_battles if x.day is day]
         body += f'<div style="padding:0 0 6px">{eyebrow(f"{day.label} · {day.short}")}</div>'
@@ -599,9 +624,9 @@ def mail_battle(b, all_battles, date):
     sources = [src('programme.html', f'session:{t.title}'), src('registration.html'), src('abstracts.html')]
     if b.relive:
         sources.insert(1, src('programme.html', f'session:{b.relive.title}'))
-    return dict(subject=f'SKAA 2027 · Battle {b.n} of 6: {sentence(t.title)} – Orthopaedics vs Physiotherapy',
+    return dict(subject=f'SKAA 2027 · Battle {b.n} of {COUNT["battles"]}: {sentence(t.title)} – Orthopaedics vs Physiotherapy',
                 preheader=f'{b.row.ortho} (Orthopaedics) vs {b.row.physio} (Physiotherapy) · {b.day.date}, {b.row.time} · Everyone in the room votes.',
-                strip=f'Battle {b.n} of 6 &nbsp;·&nbsp; {e(b.day.label)} &nbsp;·&nbsp; {e(b.day.short)}',
+                strip=f'Battle {b.n} of {COUNT["battles"]} &nbsp;·&nbsp; {e(b.day.label)} &nbsp;·&nbsp; {e(b.day.short)}',
                 body=body, closing='We look forward to seeing you in Portorož.', prelim=True, sources=sources)
 
 
@@ -627,18 +652,31 @@ def abstracts_core(date, with_categories=True):
     return out
 
 
-def mail_abstracts_call(date):
+def programme_news(all_battles):
+    """News of 23 December 2026 for the next e-mail of the series that is not sent yet (01-abstracts-call): two battles were added.
+    Returns the block and its sources; move it to a later e-mail or delete it once it has gone out."""
+    new = [b for b in all_battles if b.topic.title in ('SLAP Lesion', 'Meniscus Tear')]
+    if len(new) != 2:
+        raise SystemExit('programme.html: SLAP Lesion and Meniscus Tear, named in the news block of 01-abstracts-call, are no longer both on the programme')
+    block = note('New on the programme', 'Two more live battles have joined the programme: <strong>SLAP lesion</strong> on the shoulder day and <strong>meniscus tear</strong> '
+                 f'on the knee day. SKAA 2027 now has {nb()} Orthopaedics vs Physiotherapy battles. ' + link(f'{SITE}/programme.html', 'See the programme'), top=14)
+    return block, [src('programme.html', f'session:{b.topic.title}') for b in new]
+
+
+def mail_abstracts_call(date, all_battles):
+    news, news_sources = programme_news(all_battles)
     body = (p('Abstract submission for SKAA 2027 is open, and we would be glad to see your work in Portorož.', '0 0 22px')
             + title_block('SKAA 2027 · From Injury to Play!', 'Call for poster abstracts', 'Deadline: 30 September 2027', '23:59 CET · no extensions')
             + p('We invite poster abstracts on shoulder and knee orthopaedics, sports traumatology and rehabilitation – original research, systematic reviews, '
                 'case reports and technical notes on the whole path from injury to play.', '0 0 18px')
             + buttons((f'{SITE}/submission.html', 'Submit an abstract'), top=0)
-            + abstracts_core(date))
+            + abstracts_core(date)
+            + news)
     return dict(subject='SKAA 2027 · Call for poster abstracts – deadline 30 September 2027',
                 preheader='Submit your poster abstract by 30 September 2027. The best poster in each category wins a two-week fellowship with the SKAA faculty.',
                 strip='Abstract submission is open &nbsp;·&nbsp; Deadline 30 September 2027',
                 body=body, closing='Questions about abstracts? Write to <a href="mailto:abstracts@skaa.si" style="color:#2a8a99;font-weight:600">abstracts@skaa.si</a>. We look forward to your work – and to seeing you in Portorož.',
-                sources=[src('abstracts.html'), src('registration.html')])
+                sources=[src('abstracts.html'), src('registration.html')] + news_sources)
 
 
 def mail_abstracts_reminder(date):
@@ -675,7 +713,7 @@ def mail_programme(days, date):
         rows = []
         for s in day.sessions:
             if s.kind == 'topic':
-                rows.append((s.span, s.title, f'Battle: {s.battle.ortho} vs {s.battle.physio}', True))
+                rows.append((s.span, s.title, 'Battle: ' + (teams(s.battle) if TBA not in (s.battle.ortho, s.battle.physio) else 'teams to be announced'), True))
             elif s.kind == 'relive':
                 rows.append((s.span, s.title, ' · '.join(r.title for r in s.rows if r.title != 'Discussion'), False))
             elif s.kind == 'poster':
@@ -687,7 +725,7 @@ def mail_programme(days, date):
                     elif r.title.startswith('Closing'):
                         rows.append((r.time, r.title, 'Final Orthopaedics vs Physiotherapy score', False))
         return card(day.label, e(day.date), rows, accent)
-    body = (p('SKAA 2027 is a single-track, case-based symposium: everyone is in the same room for two days. Each topic follows the same path – a short state-of-the-art lecture, '
+    body = (p('SKAA 2027 is a single-track, case-based symposium: everyone is in the same room for two days. The main topics follow the same path – a short state-of-the-art lecture, '
               'a live battle between the Orthopaedics team and the Physiotherapy team, and re-live surgery paired with the matching rehabilitation.', '0 0 22px')
             + title_block('SKAA 2027 · From Injury to Play!', 'The programme at a glance', '4–5 November 2027', 'Grand Hotel Bernardin, Portorož, Slovenia')
             + day_card(days[0], '#2a8a99') + day_card(days[1], '#1f4a52').replace('margin-top:0px', 'margin-top:14px', 1)
@@ -695,7 +733,7 @@ def mail_programme(days, date):
             + buttons((f'{SITE}/registration.html', 'Register now'), (f'{SITE}/programme.html', 'Full programme'))
             + small(link(f'{SITE}/assets/SKAA2027_Programme_and_information.pdf', 'Download the programme (PDF)') + ' · ' + e(fee_line(date))))
     return dict(subject='SKAA 2027 · Two days, one room: the programme at a glance',
-                preheader='Day 1 shoulder, Day 2 knee: six live battles, re-live surgery and two poster battles in a single track.',
+                preheader=f'Day 1 shoulder, Day 2 knee: {nb()} live battles, re-live surgery and two poster battles in a single track.',
                 strip='Programme &nbsp;·&nbsp; 4–5 November 2027 &nbsp;·&nbsp; Portorož',
                 body=body, closing='We look forward to seeing you in Portorož.', prelim=True,
                 sources=[src('programme.html'), src('registration.html')])
@@ -734,14 +772,14 @@ def mail_faculty(people, date):
         text = ' · '.join(e(x['name']) for x in names)
         return flyer(label + (f' – captain {captain}' if captain else ''), text)
     body = (p('The SKAA 2027 faculty comes in two teams – the Orthopaedics team and the Physiotherapy team. They share one stage for two days: as speakers, '
-              'as opponents in the six live battles and as the expert jury.', '0 0 22px')
+              f'as opponents in the {nb()} live battles and as the expert jury.', '0 0 22px')
             + title_block('SKAA 2027 · Faculty', 'Two teams, one stage', '4–5 November 2027', 'Grand Hotel Bernardin, Portorož, Slovenia')
             + team('ortho', 'Orthopaedics team') + team('physio', 'Physiotherapy team')
             + note('You vote', VOTE, top=4)
             + buttons((f'{SITE}/faculty.html', 'Meet the faculty'), (f'{SITE}/registration.html', 'Register now'))
             + small(e(fee_line(date))))
     return dict(subject='SKAA 2027 · Meet the faculty: Orthopaedics team vs Physiotherapy team',
-                preheader='Two teams on one stage: speakers, opponents in six live battles and the expert jury.',
+                preheader=f'Two teams on one stage: speakers, opponents in {nb()} live battles and the expert jury.',
                 strip='Faculty &nbsp;·&nbsp; Two teams &nbsp;·&nbsp; One scoreboard',
                 body=body, closing='We look forward to seeing you in Portorož.', prelim=True,
                 sources=[src('faculty-data.js', 'names'), src('registration.html')])
@@ -767,7 +805,7 @@ def mail_early_bird_last(date):
             + fee_table(0)
             + small('The fee is determined by the date of registration, provided that it is paid within 3 working days. Registration at the venue will not be possible.', '12px 0 0')
             + buttons((f'{SITE}/registration.html', 'Register now'))
-            + h2('What to expect') + boxes2x2(WHY)
+            + h2('What to expect') + boxes2x2(why())
             + small(link(f'{SITE}/programme.html', 'See the full programme'), '0 0 0'))
     return dict(subject='SKAA 2027 · Last days of the early bird fee',
                 preheader='The early bird fee of 220 EUR ends on 31 May 2027. From 1 June the regular fee of 260 EUR applies.',
@@ -817,7 +855,7 @@ def mail_relive(days, date):
             + buttons((f'{SITE}/registration.html', 'Register now'), (f'{SITE}/programme.html', 'Full programme'))
             + small(e(fee_line(date))))
     return dict(subject='SKAA 2027 · Re-live surgery: the operations behind the battles',
-                preheader='Latarjet, Bankart, shoulder arthroplasty, ACL reconstruction, partial knee arthroplasty, patellar stabilisation – each paired with rehabilitation.',
+                preheader='Latarjet, Bankart, shoulder arthroplasty, ACL reconstruction, patellar stabilisation, partial knee arthroplasty – each paired with rehabilitation.',
                 strip='Re-live surgery &nbsp;·&nbsp; Shoulder and knee',
                 body=body, closing='We look forward to seeing you in Portorož.', prelim=True,
                 sources=[src('programme.html'), src('registration.html')])
@@ -832,7 +870,7 @@ def mail_rehabilitation(days, all_battles, date):
                     rehab.append((d, r))
     if len(rehab) < 4:
         raise SystemExit('programme.html: the rehabilitation lectures could not be found')
-    body = (p('SKAA 2027 gives rehabilitation the same stage as surgery. The Physiotherapy team argues its case in all six live battles, and the re-live surgery blocks are paired with the matching rehabilitation.', '0 0 22px')
+    body = (p(f'SKAA 2027 gives rehabilitation the same stage as surgery. The Physiotherapy team argues its case in all {nb()} live battles, and the re-live surgery blocks are paired with the matching rehabilitation.', '0 0 22px')
             + title_block('SKAA 2027 · Rehabilitation', 'From surgery back to play', '4–5 November 2027', 'Grand Hotel Bernardin, Portorož, Slovenia')
             + card('The Physiotherapy team in the battles', 'Fastest Way to Return to Play!',
                    [(b.row.time, b.topic.title, f'{b.row.physio} · {b.day.label.split(" · ")[0]}', False) for b in all_battles])
@@ -843,7 +881,7 @@ def mail_rehabilitation(days, all_battles, date):
             + buttons((f'{SITE}/registration.html', 'Register now'), (f'{SITE}/programme.html', 'Full programme'))
             + small(e(fee_line(date))))
     return dict(subject='SKAA 2027 · Rehabilitation on the main stage: from surgery back to play',
-                preheader='The Physiotherapy team in six live battles, and rehabilitation lectures paired with every re-live surgery block.',
+                preheader=f'The Physiotherapy team in {nb()} live battles, and rehabilitation lectures paired with every re-live surgery block.',
                 strip='Rehabilitation &nbsp;·&nbsp; Physiotherapy team',
                 body=body, closing='We look forward to seeing you in Portorož.', prelim=True,
                 sources=[src('programme.html'), src('abstracts.html'), src('registration.html')])
@@ -853,17 +891,17 @@ def mail_scoreboard(days, all_battles, date):
     cards = ''
     for i, d in enumerate(days):
         mine = [b for b in all_battles if b.day is d]
-        cards += card(d.label, e(d.date), [(b.row.time, b.topic.title, f'{b.row.ortho} vs {b.row.physio}', False) for b in mine], '#2a8a99' if i == 0 else '#1f4a52', top=0 if i == 0 else 14)
-    body = (p('Six times in two days the Orthopaedics team and the Physiotherapy team argue for their fastest way back to play. Every battle counts: '
+        cards += card(d.label, e(d.date), [(b.row.time, b.topic.title, teams(b.row), False) for b in mine], '#2a8a99' if i == 0 else '#1f4a52', top=0 if i == 0 else 14)
+    body = (p(f'{nb().capitalize()} times in two days the Orthopaedics team and the Physiotherapy team argue for their fastest way back to play. Every battle counts: '
               'the running score is shown throughout both days, and the overall winner is announced at the closing.', '0 0 22px')
-            + title_block('SKAA 2027 · Orthopaedics vs Physiotherapy', 'Six battles, one scoreboard', '4–5 November 2027', 'Grand Hotel Bernardin, Portorož, Slovenia')
+            + title_block('SKAA 2027 · Orthopaedics vs Physiotherapy', f'{nb().capitalize()} battles, one scoreboard', '4–5 November 2027', 'Grand Hotel Bernardin, Portorož, Slovenia')
             + cards
             + note('You vote', 'Everyone in the room takes part: come ready to vote for your winners.')
             + buttons((f'{SITE}/registration.html', 'Register now'), (f'{SITE}/programme.html', 'Full programme'))
             + small(e(fee_line(date))))
-    return dict(subject='SKAA 2027 · Six battles, one scoreboard',
-                preheader='Orthopaedics team vs Physiotherapy team, six live battles in two days – and the audience votes.',
-                strip='Orthopaedics vs Physiotherapy &nbsp;·&nbsp; 6 live battles',
+    return dict(subject=f'SKAA 2027 · {nb().capitalize()} battles, one scoreboard',
+                preheader=f'Orthopaedics team vs Physiotherapy team, {nb()} live battles in two days – and the audience votes.',
+                strip=f'Orthopaedics vs Physiotherapy &nbsp;·&nbsp; {COUNT["battles"]} live battles',
                 body=body, closing='We look forward to seeing you in Portorož.', prelim=True,
                 sources=[src('programme.html'), src('registration.html')])
 
@@ -877,7 +915,7 @@ PRACTICAL = [('Dates', 'Thursday, 4 and Friday, 5 November 2027'),
 def mail_four_weeks(date):
     body = (p('SKAA 2027 starts in four weeks. Registration is open until 31 October 2027 or until all places are taken, and registration at the venue will not be possible.', '0 0 22px')
             + title_block('SKAA 2027 · From Injury to Play!', 'Four weeks to go', '4–5 November 2027', 'Grand Hotel Bernardin, Portorož, Slovenia')
-            + boxes2x2(WHY)
+            + boxes2x2(why())
             + fee_table(2)
             + small('Payment by bank transfer is due within 3 working days of registration.', '12px 0 0')
             + buttons((f'{SITE}/registration.html', 'Register now'), (f'{SITE}/programme.html', 'Full programme'))
@@ -911,13 +949,19 @@ def mail_last_call(date):
 #                                                                    third Thursday of the month, 7 January – 21 October 2027
 
 def plan(days, all_battles, people):
-    B = {b.n: b for b in all_battles}
-    if len(B) != 6:
-        raise SystemExit(f'programme.html: expected six battles, found {len(B)}')
+    # one e-mail for every battle whose team leaders are announced, in the order of the programme; a battle that still
+    # says "To be announced" appears in the lists of the other e-mails only. When that changes the build stops here:
+    # give the battle its own e-mail (a new line with a free Thursday) or drop a line.
+    announced = [b for b in all_battles if b.announced]
+    if len(announced) != 6:
+        waiting = ', '.join(b.topic.title for b in all_battles if not b.announced) or 'none'
+        raise SystemExit(f'programme.html: the plan has six battle e-mails, the programme has {len(announced)} battles with announced team leaders '
+                         f'(of {len(all_battles)}; to be announced: {waiting}) – add or remove battle e-mails in plan()')
+    B = dict(enumerate(announced, 1))
     d = datetime.date
     return [
         ('00-announcement',          d(2026, 12, 23), lambda dt: mail_announcement(people, dt)),   # one-off, sent as soon as the organisers choose "Pošlji zdaj" in its preview
-        ('01-abstracts-call',        d(2027, 1, 7),   lambda dt: mail_abstracts_call(dt)),
+        ('01-abstracts-call',        d(2027, 1, 7),   lambda dt: mail_abstracts_call(dt, all_battles)),
         ('02-battle-1',              d(2027, 1, 21),  lambda dt: mail_battle(B[1], all_battles, dt)),
         ('03-programme',             d(2027, 2, 4),   lambda dt: mail_programme(days, dt)),
         ('04-battle-2',              d(2027, 2, 18),  lambda dt: mail_battle(B[2], all_battles, dt)),
@@ -944,6 +988,7 @@ def main():
     check_facts()
     days = parse_programme()
     all_battles = battles(days)
+    COUNT['battles'] = len(all_battles)
     people = faculty()
     os.makedirs(OUT, exist_ok=True)
     schedule = []

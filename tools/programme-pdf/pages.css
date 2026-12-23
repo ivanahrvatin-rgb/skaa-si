@@ -31,20 +31,20 @@ ul.names li { break-inside: avoid; padding: 1.3mm 0 1.1mm; border-bottom: .6pt s
 .box h4 { margin: 0 0 1.5mm; font-size: 9.8pt; font-weight: 800; color: var(--deep); }
 .box p { margin: 0; font-size: 8.6pt; line-height: 1.32; }
 
-/* day pages */
-.dayhead { display: flex; align-items: baseline; gap: 5mm; margin: 0 0 1.5mm; }
+/* day pages – sized for 40 rows a day (four battles); when a day grows further, tighten the paddings here and check that nothing runs into the footer */
+.dayhead { display: flex; align-items: baseline; gap: 5mm; margin: 0 0 1mm; }
 .dayhead h2 { margin: 0; border: 0; padding: 0; white-space: nowrap; }
 .dayhead .date { flex: 1; font-size: 12.5pt; font-weight: 600; color: var(--teal); padding-bottom: 1.4mm; border-bottom: 1.6pt solid var(--aqua); }
 table.prog { width: 100%; border-collapse: collapse; }
-table.prog td { padding: .5mm 1.2mm .45mm 1.8mm; vertical-align: top; border-bottom: .6pt solid var(--line); font-size: 9pt; line-height: 1.2; }
+table.prog td { padding: .33mm 1.2mm .28mm 1.8mm; vertical-align: top; border-bottom: .6pt solid var(--line); font-size: 8.8pt; line-height: 1.18; }
 table.prog td.time { width: 26mm; font-weight: 700; color: var(--deep); white-space: nowrap; }
 table.prog td.what { width: auto; }
 table.prog td.who { width: 60mm; color: var(--muted); }
-table.prog tr.shead td { padding: 1.9mm 1.8mm .9mm; border-bottom: 1.3pt solid var(--teal); }
-table.prog tr.shead h4 { margin: 0 0 .5mm; font-size: 10.8pt; font-weight: 900; text-transform: uppercase; letter-spacing: -.005em; color: var(--deep); line-height: 1.1; }
+table.prog tr.shead td { padding: 1.4mm 1.8mm .65mm; border-bottom: 1.3pt solid var(--teal); }
+table.prog tr.shead h4 { margin: 0 0 .4mm; font-size: 10.6pt; font-weight: 900; text-transform: uppercase; letter-spacing: -.005em; color: var(--deep); line-height: 1.1; }
 table.prog tr.k-relive h4 { color: var(--teal); }
 table.prog tr.k-poster h4 span { background: var(--yellow); border-radius: 1.5mm; padding: .6mm 2mm; margin-left: -2mm; }
-table.prog .jury { font-size: 8.6pt; color: var(--muted); }
+table.prog .jury { font-size: 8.5pt; color: var(--muted); }
 table.prog .jury b { color: var(--deep); font-weight: 700; }
 table.prog tr.pause td { background: var(--pale); color: var(--muted); font-style: italic; }
 table.prog tr.pause td.time { font-weight: 600; }
@@ -53,7 +53,7 @@ table.prog tr.close td.what { font-weight: 700; color: var(--deep); }
 table.prog tr.battle td { background: #e4f3f6; }
 .vs { display: grid; grid-template-columns: 28mm 1fr auto 1fr; align-items: center; gap: 3mm; }
 .vs .badge { font-size: 6.6pt; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); line-height: 1.25; }
-.vs .side { display: grid; gap: .2mm; font-size: 9.4pt; font-weight: 800; color: var(--deep); }
+.vs .side { display: grid; gap: .15mm; font-size: 9.3pt; font-weight: 800; color: var(--deep); }
 .vs .side small { font-size: 6.4pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .vs .side.right { text-align: right; }
 .vs .pill { background: var(--teal); color: #fff; font-size: 7.2pt; font-weight: 900; letter-spacing: .06em; border-radius: 99px; padding: 1.1mm 3mm .9mm; }

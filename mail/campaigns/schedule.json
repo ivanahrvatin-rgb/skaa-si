@@ -45,6 +45,16 @@
      "file": "registration.html",
      "part": "content",
      "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+    },
+    {
+     "file": "programme.html",
+     "part": "session:SLAP Lesion",
+     "sha": "e70435133d1bc50670c93088e75882f8bcbca5c97beedf015a506a82fa41aced"
+    },
+    {
+     "file": "programme.html",
+     "part": "session:Meniscus Tear",
+     "sha": "9ad6b53fcf7d6d87a0ece16f23a49b4267ade0cc8ba65900408b4cd44660f630"
     }
    ]
   },
@@ -52,19 +62,19 @@
    "id": "02-battle-1",
    "date": "2027-01-21",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 1 of 6: Shoulder instability – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 1 of 8: Shoulder instability – Orthopaedics vs Physiotherapy",
    "file": "02-battle-1.html",
    "text": "02-battle-1.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "session:Shoulder Instability",
-     "sha": "d04e9eddc8dc3f23c05cab088fa29a81f76507b807c8d3f5dad618a645694da6"
+     "sha": "b303108bcbfe339244c86a78a34e50f0182501b69f2429760b8d0edb7b487e68"
     },
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · Shoulder Instability",
-     "sha": "a8764099a34282f064d945ce60ffa05c88a849d0610a8abc8e5535f67d40592e"
+     "sha": "68334306f91e87e7620dd6615f6c0e45e96ab326606c45b0c3a43d34347163e0"
     },
     {
      "file": "registration.html",
@@ -89,7 +99,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
     },
     {
      "file": "registration.html",
@@ -102,14 +112,14 @@
    "id": "04-battle-2",
    "date": "2027-02-18",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 2 of 6: Frozen shoulder – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 3 of 8: Frozen shoulder – Orthopaedics vs Physiotherapy",
    "file": "04-battle-2.html",
    "text": "04-battle-2.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "session:Frozen Shoulder",
-     "sha": "0850b81f7f06ff37a7d718663049eb7d5b38fc9c3d915eda4b21608b6faefbd6"
+     "sha": "935e7b2175d3048488cda4c1caa4d8f6f82f615feb44fcc9670352ec4a7a53a3"
     },
     {
      "file": "registration.html",
@@ -147,19 +157,19 @@
    "id": "06-battle-3",
    "date": "2027-03-18",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 3 of 6: Shoulder arthroplasty – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 4 of 8: Shoulder arthroplasty – Orthopaedics vs Physiotherapy",
    "file": "06-battle-3.html",
    "text": "06-battle-3.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "session:Shoulder Arthroplasty",
-     "sha": "a217ab608b83f7b53f8656933dbbdbc5f1b5c2c3439f9900b788b4cde44cd4ce"
+     "sha": "a41c22a85b1df2433360fd60aa90257b11f2dedbd57a4d19c8e0f4c2d969cac6"
     },
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · Shoulder Arthroplasty",
-     "sha": "de82a24293267b20c82bc59cff9f1d16d2fd062c257fb257ac4937452f7882d4"
+     "sha": "205f15329df3a62034abb665255101080394418c3727e5ea52fa13f8a47b7063"
     },
     {
      "file": "registration.html",
@@ -197,19 +207,19 @@
    "id": "08-battle-4",
    "date": "2027-04-15",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 4 of 6: ACL injury – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 5 of 8: ACL injury – Orthopaedics vs Physiotherapy",
    "file": "08-battle-4.html",
    "text": "08-battle-4.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "session:ACL Injury",
-     "sha": "584f4e64c39a130877b9e9ea9700abcac4b37ae87b9abe5dfc860baa801d1a00"
+     "sha": "78998dd4eb28b02ddac9fa408a41161de4263e2ffd295d098daba2c744a40945"
     },
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · ACL Reconstruction",
-     "sha": "29b98b804f0e6fea76d3d8cd8e30177bbfba6fd7dceb1e2121f9deb37a3f6cf8"
+     "sha": "fe281b950c7ee300b30d6f767b73bda59e18a5bac2c122654e3cd8a6d1df9374"
     },
     {
      "file": "registration.html",
@@ -257,14 +267,19 @@
    "id": "11-battle-5",
    "date": "2027-06-03",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 5 of 6: Knee arthrosis – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 7 of 8: Patellar instability – Orthopaedics vs Physiotherapy",
    "file": "11-battle-5.html",
    "text": "11-battle-5.txt",
    "sources": [
     {
      "file": "programme.html",
-     "part": "session:Knee Arthrosis",
-     "sha": "304022469db7900d56e382a7d816d101fb097a64b606e7f06978bb16c5f6d0bf"
+     "part": "session:Patellar Instability",
+     "sha": "ed240486c1127f43723366466ebe4405452ded4ddc25e27d866e34620df2bba2"
+    },
+    {
+     "file": "programme.html",
+     "part": "session:Re-live Surgery · Patellar Instability",
+     "sha": "abd05b804cd19fc15c799951d7ef4aefa2faf08c2212b7673c72822a42acd839"
     },
     {
      "file": "registration.html",
@@ -294,7 +309,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
     },
     {
      "file": "registration.html",
@@ -307,19 +322,14 @@
    "id": "13-battle-6",
    "date": "2027-07-01",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 6 of 6: Patellar instability – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 8 of 8: Knee arthrosis – Orthopaedics vs Physiotherapy",
    "file": "13-battle-6.html",
    "text": "13-battle-6.txt",
    "sources": [
     {
      "file": "programme.html",
-     "part": "session:Patellar Instability",
-     "sha": "700d583fd5d61bf7fa00fc3bf2c5346260c2f24c37e3d7f969cd74d72dfb4b86"
-    },
-    {
-     "file": "programme.html",
-     "part": "session:Re-live Surgery · Patellar Instability",
-     "sha": "a1433574248efd806f31684c8dd8555c8e3b9dc72b9e3b841703227da7e087fe"
+     "part": "session:Knee Arthrosis",
+     "sha": "cec1c6ad0ac49ad5fc33e6e390d8c9cca5d42a43078e87e385177bd55ff956ee"
     },
     {
      "file": "registration.html",
@@ -344,7 +354,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
     },
     {
      "file": "registration.html",
@@ -364,7 +374,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
     },
     {
      "file": "abstracts.html",
@@ -382,14 +392,14 @@
    "id": "16-scoreboard",
    "date": "2027-08-19",
    "time": "10:00",
-   "subject": "SKAA 2027 · Six battles, one scoreboard",
+   "subject": "SKAA 2027 · Eight battles, one scoreboard",
    "file": "16-scoreboard.html",
    "text": "16-scoreboard.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
     },
     {
      "file": "registration.html",
@@ -454,7 +464,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "f23e7cf9b797eaa0e08d18812619b30fb36ae3e42df0d6346e5bbf4394623a9d"
+     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
     },
     {
      "file": "venue.html",
