@@ -29,7 +29,7 @@ def faculty():
     arr = re.sub(r'(\{|,)\s*([a-zA-Z_]+)\s*:', r'\1"\2":', arr)
     people = json.loads(arr)
     teams = []
-    for key, label in (('ortho', 'Orthopaedics team'), ('physio', 'Physiotherapy team')):
+    for key, label in (('ortho', 'Orthopaedics team'), ('physio', 'Rehabilitation team')):
         members = [p for p in people if p['team'] == key]
         captain = next((p for p in members if p.get('captain')), None)
         others = [p for p in members if not p.get('captain')]
@@ -48,19 +48,19 @@ def faculty_page():
     return f'''<section class="page" id="faculty">
 {header()}
 <h2>Faculty</h2>
-<p class="lead">The faculty of SKAA 2027 forms two teams that meet in the Orthopaedics vs Physiotherapy battles, present the re-live surgery and rehabilitation sessions and sit on the expert juries. Biographies and photos are published on the website.</p>
+<p class="lead">The faculty of SKAA 2027 forms two teams that meet in the Orthopaedics vs Rehabilitation battles, present the re-live surgery and rehabilitation sessions and sit on the expert juries. Biographies and photos are published on the website.</p>
 <div class="teams">{''.join(cards)}</div>
 <p class="note">Faculty according to the preliminary programme; further speakers will be announced on www.skaa.si.</p>
 <h2>How the symposium works</h2>
 <div class="boxes">
   <div class="box"><h4>State-of-the-art lectures</h4><p>Five of the eight topics – shoulder instability, frozen shoulder, shoulder arthroplasty, ACL injury and patellar instability – open with a 10-minute lecture on the current concepts in 2027; rotator cuff lesion opens with a re-live ultrasound assessment, meniscus tear and knee arthrosis go straight into the battle. The battles on rotator cuff lesion and knee arthrosis are followed by short re-live contributions.</p></div>
-  <div class="box"><h4>Orthopaedics vs Physiotherapy battles</h4><p>“Fastest Way to Return to Play!” – one orthopaedic surgeon and one physiotherapist argue the best way back to play for the same patient. An expert jury and the audience decide the winner; every battle counts for the running scoreboard.</p></div>
+  <div class="box"><h4>Orthopaedics vs Rehabilitation battles</h4><p>“Fastest Way to Return to Play!” – one orthopaedic surgeon and one rehabilitation specialist argue the best way back to play for the same patient. An expert jury and the audience decide the winner; every battle counts for the running scoreboard.</p></div>
   <div class="box"><h4>Re-live surgery and rehabilitation</h4><p>Short presentations of the operative techniques of each topic, paired with the matching post-operative rehabilitation and a joint discussion with the expert jury.</p></div>
   <div class="box"><h4>Poster Battles and awards</h4><p>Six posters at the end of each day – four from orthopaedics and two from rehabilitation – 5 minutes each, followed by discussion and voting. The Best Poster Awards and SKAA fellowships are presented at the closing on 5 November 2027.</p></div>
 </div>
 <h2>Scientific programme</h2>
-<p class="lead">Two days, two joints, one question at every table: what is the best way back to play? Each topic opens with a state-of-the-art lecture or goes straight into a head-to-head battle between orthopaedic surgery and physiotherapy, and closes with a re-live surgery block paired with the matching rehabilitation. Each day ends with a poster battle. We want everyone in the room to take part, so come ready to vote for your winners.</p>
-<p class="small"><b>Scoreboard</b> – the running Orthopaedics vs Physiotherapy score is shown throughout both days; the overall winner is announced at the closing. <b>Side events</b> take place during the breaks (times on site).</p>
+<p class="lead">Two days, two joints, one question at every table: what is the best way back to play? Each topic opens with a state-of-the-art lecture or goes straight into a head-to-head battle between orthopaedic surgery and rehabilitation, and closes with a re-live surgery block paired with the matching rehabilitation. Each day ends with a poster battle. We want everyone in the room to take part, so come ready to vote for your winners.</p>
+<p class="small"><b>Scoreboard</b> – the running Orthopaedics vs Rehabilitation score is shown throughout both days; the overall winner is announced at the closing. <b>Side events</b> take place during the breaks (times on site).</p>
 {footer(PAGE_NO['faculty'])}
 </section>'''
 

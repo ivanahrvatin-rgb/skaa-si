@@ -1,6 +1,6 @@
 /* SKAA faculty – one object per speaker. Used by faculty.html (the grid, split into the two teams) and speaker.html (each speaker's own subpage).
    name    – full name
-   team    – 'ortho' (Orthopaedics team) or 'physio' (Physiotherapy team)
+   team    – 'ortho' (Orthopaedics team) or 'physio' (Rehabilitation team)
    captain – true for the team captain (shown first in the team)
    role    – line under the name (currently the role in the SKAA 2027 programme; replace with profession · institution, country)
    photo   – path to an image (e.g. assets/faculty/name.jpg) or '' to show initials
@@ -61,7 +61,7 @@ window.SKAA_FACULTY_UTIL = (function(){
     return initials(p.name).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; });
   }
   function find(slug){ for (var i = 0; i < window.SKAA_FACULTY.length; i++) { if (window.SKAA_FACULTY[i].slug === slug) return i; } return -1; }
-  var TEAMS = [{key:'ortho', label:'Orthopaedics team'}, {key:'physio', label:'Physiotherapy team'}];
+  var TEAMS = [{key:'ortho', label:'Orthopaedics team'}, {key:'physio', label:'Rehabilitation team'}];
   function teamLabel(key){ for (var i = 0; i < TEAMS.length; i++) { if (TEAMS[i].key === key) return TEAMS[i].label; } return ''; }
   /* The two teams in display order; within a team the captain comes first, then the order of the list above. */
   function teams(){

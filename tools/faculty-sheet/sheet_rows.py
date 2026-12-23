@@ -51,7 +51,7 @@ for m in re.finditer(r'<section class="day" id="day-(\d)">(.*?)</section>', src,
             time = clean(re.search(r'class="time">(.*?)</div>', part, re.S).group(1))
             if part.startswith('<div class="row battle"'):
                 sides = dict((clean(k), clean(v)) for k, v in re.findall(r'<span class="side"><small>(.*?)</small>(.*?)</span>', part, re.S))
-                rows.append({'time': time, 'battle': True, 'ortho': sides['Orthopaedics team'], 'physio': sides['Physiotherapy team']})
+                rows.append({'time': time, 'battle': True, 'ortho': sides['Orthopaedics team'], 'physio': sides['Rehabilitation team']})
             else:
                 t = re.search(r'class="t(?: [^"]*)?">(.*?)</div>', part, re.S); w = re.search(r'class="w(?: [^"]*)?">(.*?)</div>', part, re.S)
                 rows.append({'time': time, 'battle': False, 'title': clean(t.group(1)), 'who': clean(w.group(1)) if w else ''})
@@ -99,7 +99,7 @@ for d in days:
         if s['title'].startswith('Poster'): continue
         for r in s['rows']:
             if r['battle']:
-                for team, name in (('Orthopaedics', r['ortho']), ('Physiotherapy', r['physio'])):
+                for team, name in (('Orthopaedics', r['ortho']), ('Rehabilitation', r['physio'])):
                     if name != TBA:
                         add(name, d, bounds(r['time'])[0], 1, [f'Battle ({team} Team)', d['date'], s['title'], block, 'Fastest Way to Return to Play! – battle', r['time']], bounds(r['time']))
             elif r['who'] and r['who'] != TBA:

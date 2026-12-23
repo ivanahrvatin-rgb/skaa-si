@@ -13,7 +13,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     },
     {
      "file": "abstracts.html",
@@ -44,17 +44,17 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     },
     {
      "file": "programme.html",
      "part": "session:Rotator Cuff Lesion",
-     "sha": "a195cf205aace66c7813585b4d2c8985486350d07eb8be003d31b5bf2d6791c7"
+     "sha": "a652695a474bd7bf82f26b4e647d28cab342f28f78414896f729ff96cfcfb9bc"
     },
     {
      "file": "programme.html",
      "part": "session:Meniscus Tear",
-     "sha": "961d1df257d01fc14230ec40d9307e3c80974bafecfe81ece63c7d327a28c70c"
+     "sha": "bc9625142d8cfd51c7a2b835457e22e96889dfc532d560cf9c796832725ad648"
     }
    ]
   },
@@ -62,24 +62,24 @@
    "id": "02-battle-1",
    "date": "2027-01-21",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 1 of 8: Shoulder instability – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 1 of 8: Shoulder instability – Orthopaedics vs Rehabilitation",
    "file": "02-battle-1.html",
    "text": "02-battle-1.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "session:Shoulder Instability",
-     "sha": "b303108bcbfe339244c86a78a34e50f0182501b69f2429760b8d0edb7b487e68"
+     "sha": "2a54cfc7005e24754583b7ade6620b1f2d6d5f8e7e2a462d96027a73fafaa8c4"
     },
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · Shoulder Instability",
-     "sha": "4ef2970d1f53cc534e973a5ef0c083414f4e8dade012c7bc291159c8b8b5e221"
+     "sha": "bbef9e649be9886d3ce5fe03ba71b58b86eaf8de3dc225b753a1956231e5e3b7"
     },
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     },
     {
      "file": "abstracts.html",
@@ -99,12 +99,12 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "e39310caeeccd28eb5c2dc5fbc5da03eebc44c56f7fc4eacac3cf77c7b57c0d6"
+     "sha": "7ed326c31480f68222ab4b8e52176647900c94f2a25d2390d57bd4c9f7e9d71d"
     },
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -112,19 +112,19 @@
    "id": "04-battle-2",
    "date": "2027-02-18",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 3 of 8: Frozen shoulder – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 3 of 8: Frozen shoulder – Orthopaedics vs Rehabilitation",
    "file": "04-battle-2.html",
    "text": "04-battle-2.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "session:Frozen Shoulder",
-     "sha": "6b7e217ed5cab1bd609fdd893cbb2ae973ec3342b4f65c65edda503ac30f7c07"
+     "sha": "34e4f858e017b25d1ba6ef5a7c33f21e37274c372aa5ddc7791007fa95e29b17"
     },
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     },
     {
      "file": "abstracts.html",
@@ -149,7 +149,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -157,14 +157,14 @@
    "id": "06-battle-3",
    "date": "2027-03-18",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 4 of 8: Shoulder arthroplasty – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 4 of 8: Shoulder arthroplasty – Orthopaedics vs Rehabilitation",
    "file": "06-battle-3.html",
    "text": "06-battle-3.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "session:Shoulder Arthroplasty",
-     "sha": "22d699f92b0aee06475809677d20f0ca97fde63890b2a9a3d1ee60d3ab7609bb"
+     "sha": "6cdc26c5fdf05701fbb22b034cd1017865e1623d9f8ae4e892e285b221f6467c"
     },
     {
      "file": "programme.html",
@@ -174,7 +174,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     },
     {
      "file": "abstracts.html",
@@ -187,7 +187,7 @@
    "id": "07-faculty",
    "date": "2027-04-01",
    "time": "10:00",
-   "subject": "SKAA 2027 · Meet the faculty: Orthopaedics team vs Physiotherapy team",
+   "subject": "SKAA 2027 · Meet the faculty: Orthopaedics team vs Rehabilitation team",
    "file": "07-faculty.html",
    "text": "07-faculty.txt",
    "sources": [
@@ -199,7 +199,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -207,24 +207,24 @@
    "id": "08-battle-4",
    "date": "2027-04-15",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 5 of 8: ACL injury – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 5 of 8: ACL injury – Orthopaedics vs Rehabilitation",
    "file": "08-battle-4.html",
    "text": "08-battle-4.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "session:ACL Injury",
-     "sha": "78998dd4eb28b02ddac9fa408a41161de4263e2ffd295d098daba2c744a40945"
+     "sha": "26d81a6baa433fb5b787899fbf3f9082fe69ab69513767898e991e3578886fc2"
     },
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · ACL Reconstruction",
-     "sha": "270f1173cc940c8e5ef5fd019b86adf0c41a3f8e976dba1a18a33d33704deed9"
+     "sha": "ab303bd077261bd384cbfb21d2fc2f97c8bfab8bd35431cad9f4440898d442f7"
     },
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     },
     {
      "file": "abstracts.html",
@@ -244,7 +244,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -259,7 +259,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -267,19 +267,19 @@
    "id": "11-battle-5",
    "date": "2027-06-03",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 7 of 8: Knee arthrosis – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 7 of 8: Knee arthrosis – Orthopaedics vs Rehabilitation",
    "file": "11-battle-5.html",
    "text": "11-battle-5.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "session:Knee Arthrosis",
-     "sha": "713e482f05b496bf0731437a615211a80c1ec158d3ab7966092810cb20e5cdb6"
+     "sha": "387fbe3e7d601c0ef8ada0543615652113c8624d569c08855b18347aadb4dcda"
     },
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     },
     {
      "file": "abstracts.html",
@@ -304,12 +304,12 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "e39310caeeccd28eb5c2dc5fbc5da03eebc44c56f7fc4eacac3cf77c7b57c0d6"
+     "sha": "7ed326c31480f68222ab4b8e52176647900c94f2a25d2390d57bd4c9f7e9d71d"
     },
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -317,14 +317,14 @@
    "id": "13-battle-6",
    "date": "2027-07-01",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 8 of 8: Patellar instability – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 8 of 8: Patellar instability – Orthopaedics vs Rehabilitation",
    "file": "13-battle-6.html",
    "text": "13-battle-6.txt",
    "sources": [
     {
      "file": "programme.html",
      "part": "session:Patellar Instability",
-     "sha": "ab995d2240dbe40ade49f63c953795842883bed7f28faaed18a887d0153bc3f0"
+     "sha": "a503be1b999c02cc99feea8bd2b71329929a2bdf79a1775c43b5c4ed85f872fc"
     },
     {
      "file": "programme.html",
@@ -334,7 +334,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     },
     {
      "file": "abstracts.html",
@@ -354,12 +354,12 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "e39310caeeccd28eb5c2dc5fbc5da03eebc44c56f7fc4eacac3cf77c7b57c0d6"
+     "sha": "7ed326c31480f68222ab4b8e52176647900c94f2a25d2390d57bd4c9f7e9d71d"
     },
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -374,7 +374,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "e39310caeeccd28eb5c2dc5fbc5da03eebc44c56f7fc4eacac3cf77c7b57c0d6"
+     "sha": "7ed326c31480f68222ab4b8e52176647900c94f2a25d2390d57bd4c9f7e9d71d"
     },
     {
      "file": "abstracts.html",
@@ -384,7 +384,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -399,12 +399,12 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "e39310caeeccd28eb5c2dc5fbc5da03eebc44c56f7fc4eacac3cf77c7b57c0d6"
+     "sha": "7ed326c31480f68222ab4b8e52176647900c94f2a25d2390d57bd4c9f7e9d71d"
     },
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -424,7 +424,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -444,7 +444,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     }
    ]
   },
@@ -459,12 +459,12 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     },
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "e39310caeeccd28eb5c2dc5fbc5da03eebc44c56f7fc4eacac3cf77c7b57c0d6"
+     "sha": "7ed326c31480f68222ab4b8e52176647900c94f2a25d2390d57bd4c9f7e9d71d"
     },
     {
      "file": "venue.html",
@@ -484,7 +484,7 @@
     {
      "file": "registration.html",
      "part": "content",
-     "sha": "e3245468bdb6f21fb161e6a33664c9f9f0ad1b8a31d5e42bdde199683682c190"
+     "sha": "1b916366719ac37de554300fe06ce93a4923f7586464d79185d0597601859347"
     },
     {
      "file": "venue.html",
