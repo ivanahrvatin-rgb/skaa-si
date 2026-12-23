@@ -23,7 +23,7 @@
     {
      "file": "faculty-data.js",
      "part": "names",
-     "sha": "8f9febc3fd4f56cb9f912f7ad33a8cdf5fead7a9c6e057aa6dc8b15aa37f05b3"
+     "sha": "2eecc94bff81f2223897d3313106f1758990245cc2d6729b5b29588bbab1fc68"
     }
    ],
    "fromActivation": true
@@ -54,7 +54,7 @@
     {
      "file": "programme.html",
      "part": "session:Meniscus Tear",
-     "sha": "9ad6b53fcf7d6d87a0ece16f23a49b4267ade0cc8ba65900408b4cd44660f630"
+     "sha": "961d1df257d01fc14230ec40d9307e3c80974bafecfe81ece63c7d327a28c70c"
     }
    ]
   },
@@ -99,7 +99,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
+     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
     },
     {
      "file": "registration.html",
@@ -120,6 +120,11 @@
      "file": "programme.html",
      "part": "session:Frozen Shoulder",
      "sha": "935e7b2175d3048488cda4c1caa4d8f6f82f615feb44fcc9670352ec4a7a53a3"
+    },
+    {
+     "file": "programme.html",
+     "part": "session:Re-live · Frozen Shoulder",
+     "sha": "8b29b2b899fe1d90fe9c45f91e561358cd36e5508b7195b3376309637ad62ec1"
     },
     {
      "file": "registration.html",
@@ -164,12 +169,12 @@
     {
      "file": "programme.html",
      "part": "session:Shoulder Arthroplasty",
-     "sha": "a41c22a85b1df2433360fd60aa90257b11f2dedbd57a4d19c8e0f4c2d969cac6"
+     "sha": "f542514f0fa2b0c981ac6aef986e38d94c67995b122b4444a57badd57cc1906d"
     },
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · Shoulder Arthroplasty",
-     "sha": "205f15329df3a62034abb665255101080394418c3727e5ea52fa13f8a47b7063"
+     "sha": "de82a24293267b20c82bc59cff9f1d16d2fd062c257fb257ac4937452f7882d4"
     },
     {
      "file": "registration.html",
@@ -194,7 +199,7 @@
     {
      "file": "faculty-data.js",
      "part": "names",
-     "sha": "8f9febc3fd4f56cb9f912f7ad33a8cdf5fead7a9c6e057aa6dc8b15aa37f05b3"
+     "sha": "2eecc94bff81f2223897d3313106f1758990245cc2d6729b5b29588bbab1fc68"
     },
     {
      "file": "registration.html",
@@ -219,7 +224,7 @@
     {
      "file": "programme.html",
      "part": "session:Re-live Surgery · ACL Reconstruction",
-     "sha": "fe281b950c7ee300b30d6f767b73bda59e18a5bac2c122654e3cd8a6d1df9374"
+     "sha": "4054d7895b41c81e8e476deff17f04b6fee0ebf4b02bfc9e70dc028b4a15ee5e"
     },
     {
      "file": "registration.html",
@@ -267,19 +272,19 @@
    "id": "11-battle-5",
    "date": "2027-06-03",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 7 of 8: Patellar instability – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 7 of 8: Knee arthrosis – Orthopaedics vs Physiotherapy",
    "file": "11-battle-5.html",
    "text": "11-battle-5.txt",
    "sources": [
     {
      "file": "programme.html",
-     "part": "session:Patellar Instability",
-     "sha": "ed240486c1127f43723366466ebe4405452ded4ddc25e27d866e34620df2bba2"
+     "part": "session:Knee Arthrosis",
+     "sha": "c7c4ca25b5e5ee479bc695cdbde1c5c0af1b306b4f473fbe10e08e4fab92fa5a"
     },
     {
      "file": "programme.html",
-     "part": "session:Re-live Surgery · Patellar Instability",
-     "sha": "abd05b804cd19fc15c799951d7ef4aefa2faf08c2212b7673c72822a42acd839"
+     "part": "session:Re-live · Knee Arthrosis",
+     "sha": "949938b91ad9bf4191b1915ac8c871d04713411885019de8df59ed2ab8483e7e"
     },
     {
      "file": "registration.html",
@@ -309,7 +314,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
+     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
     },
     {
      "file": "registration.html",
@@ -322,14 +327,19 @@
    "id": "13-battle-6",
    "date": "2027-07-01",
    "time": "10:00",
-   "subject": "SKAA 2027 · Battle 8 of 8: Knee arthrosis – Orthopaedics vs Physiotherapy",
+   "subject": "SKAA 2027 · Battle 8 of 8: Patellar instability – Orthopaedics vs Physiotherapy",
    "file": "13-battle-6.html",
    "text": "13-battle-6.txt",
    "sources": [
     {
      "file": "programme.html",
-     "part": "session:Knee Arthrosis",
-     "sha": "cec1c6ad0ac49ad5fc33e6e390d8c9cca5d42a43078e87e385177bd55ff956ee"
+     "part": "session:Patellar Instability",
+     "sha": "1e6a0c1eb7e51901350a51780b6d04050201cd67338638a9c11adc8cadb561d1"
+    },
+    {
+     "file": "programme.html",
+     "part": "session:Re-live Surgery · Patellar Instability",
+     "sha": "a1433574248efd806f31684c8dd8555c8e3b9dc72b9e3b841703227da7e087fe"
     },
     {
      "file": "registration.html",
@@ -354,7 +364,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
+     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
     },
     {
      "file": "registration.html",
@@ -374,7 +384,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
+     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
     },
     {
      "file": "abstracts.html",
@@ -399,7 +409,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
+     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
     },
     {
      "file": "registration.html",
@@ -464,7 +474,7 @@
     {
      "file": "programme.html",
      "part": "content",
-     "sha": "1b4a524083edeae9e55ed318e63a628d85fc498271d53b7b9655bc5d83714ca2"
+     "sha": "1841fd7cb69ac04d495151da6be42aed29ed93f52d91861cae28026cd7e9a486"
     },
     {
      "file": "venue.html",

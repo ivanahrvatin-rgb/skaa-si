@@ -178,7 +178,10 @@ def nb():
 
 
 def teams(row):
-    return 'Teams to be announced' if TBA in (row.ortho, row.physio) else f'{row.ortho} vs {row.physio}'
+    """The two team leaders of a battle; a side that is not announced yet reads "to be announced"."""
+    if row.ortho == TBA and row.physio == TBA:
+        return 'Teams to be announced'
+    return ' vs '.join('to be announced' if n == TBA else n for n in (row.ortho, row.physio))
 
 
 def sentence(title):
@@ -713,9 +716,9 @@ def mail_programme(days, date):
         rows = []
         for s in day.sessions:
             if s.kind == 'topic':
-                rows.append((s.span, s.title, 'Battle: ' + (teams(s.battle) if TBA not in (s.battle.ortho, s.battle.physio) else 'teams to be announced'), True))
+                rows.append((s.span, s.title, 'Battle: ' + (teams(s.battle) if TBA not in (s.battle.ortho, s.battle.physio) else teams(s.battle).replace('Teams', 'teams')), True))
             elif s.kind == 'relive':
-                rows.append((s.span, s.title, ' · '.join(r.title for r in s.rows if r.title != 'Discussion'), False))
+                rows.append((s.span, s.title, ' · '.join(re.sub(r'^Re-live(?: surgery)? · ', '', r.title) for r in s.rows if r.title != 'Discussion'), False))
             elif s.kind == 'poster':
                 rows.append((s.span, s.title, 'Six posters, discussion and voting', False))
             else:
@@ -855,7 +858,7 @@ def mail_relive(days, date):
             + buttons((f'{SITE}/registration.html', 'Register now'), (f'{SITE}/programme.html', 'Full programme'))
             + small(e(fee_line(date))))
     return dict(subject='SKAA 2027 · Re-live surgery: the operations behind the battles',
-                preheader='Latarjet, Bankart, shoulder arthroplasty, ACL reconstruction, patellar stabilisation, partial knee arthroplasty – each paired with rehabilitation.',
+                preheader='Latarjet, Bankart, shoulder arthroplasty, ACL reconstruction, partial knee arthroplasty, patellar stabilisation – each paired with rehabilitation.',
                 strip='Re-live surgery &nbsp;·&nbsp; Shoulder and knee',
                 body=body, closing='We look forward to seeing you in Portorož.', prelim=True,
                 sources=[src('programme.html'), src('registration.html')])

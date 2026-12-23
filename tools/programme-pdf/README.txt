@@ -19,5 +19,5 @@ the top of patch_base.py and run it before merge.py – it prints them over the 
 
   python3 patch_base.py    # base.pdf pages 1 and 2 (needs node + playwright, fonts Inter and Inter Display)
 
-After every build look at the day pages: they are sized for 40 rows a day (pages.css) and a longer
+After every build look at the day pages: they are sized for up to 42 rows a day (pages.css) and a longer
 day would run into the footer without any warning.
