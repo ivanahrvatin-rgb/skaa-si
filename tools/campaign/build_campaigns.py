@@ -658,10 +658,10 @@ def abstracts_core(date, with_categories=True):
 def programme_news(all_battles):
     """News of 23 December 2026 for the next e-mail of the series that is not sent yet (01-abstracts-call): two battles were added.
     Returns the block and its sources; move it to a later e-mail or delete it once it has gone out."""
-    new = [b for b in all_battles if b.topic.title in ('SLAP Lesion', 'Meniscus Tear')]
+    new = [b for b in all_battles if b.topic.title in ('Rotator Cuff Lesion', 'Meniscus Tear')]
     if len(new) != 2:
-        raise SystemExit('programme.html: SLAP Lesion and Meniscus Tear, named in the news block of 01-abstracts-call, are no longer both on the programme')
-    block = note('New on the programme', 'Two more live battles have joined the programme: <strong>SLAP lesion</strong> on the shoulder day and <strong>meniscus tear</strong> '
+        raise SystemExit('programme.html: Rotator Cuff Lesion and Meniscus Tear, named in the news block of 01-abstracts-call, are no longer both on the programme')
+    block = note('New on the programme', 'Two more live battles have joined the programme: <strong>rotator cuff lesion</strong> on the shoulder day and <strong>meniscus tear</strong> '
                  f'on the knee day. SKAA 2027 now has {nb()} Orthopaedics vs Physiotherapy battles. ' + link(f'{SITE}/programme.html', 'See the programme'), top=14)
     return block, [src('programme.html', f'session:{b.topic.title}') for b in new]
 

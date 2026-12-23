@@ -12,7 +12,7 @@ and prints the new ones in the same typeface, size and place (measured on the PD
 
 Change BATTLES / SHOULDER / KNEE below when the programme changes again; keep each paragraph within five lines
 (the script stops when it does not fit). When base-export.pdf is replaced by a new export, adapt OLD below to its
-texts. State of 23 December 2026: eight battles, SLAP lesion and knee arthrosis added.
+texts. State of 23 December 2026: eight battles, rotator cuff lesion and knee arthrosis added.
 """
 import json
 import pathlib
@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE.parent))
 from pdfglyphs import remove_text  # noqa: E402
 
 BATTLES = '8'
-SHOULDER = ('Instability, SLAP lesion, frozen shoulder and arthroplasty – state-of-the-art lectures, Orthopaedics vs '
+SHOULDER = ('Instability, rotator cuff lesion, frozen shoulder and arthroplasty – state-of-the-art lectures, Orthopaedics vs '
             'Physiotherapy battles and re-live surgery with the matching rehabilitation.')
 KNEE = ('ACL injury, meniscus tear, patellar instability and knee arthrosis – state-of-the-art lectures, Orthopaedics vs '
         'Physiotherapy battles and re-live surgery with the matching rehabilitation.')

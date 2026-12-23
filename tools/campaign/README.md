@@ -28,7 +28,7 @@ preview arrives as soon as the sending is activated, and it goes out when the or
   team leaders still read "To be announced" – one of them is enough – has no e-mail of its own and appears in
   the lists of the others as "Teams to be announced" or "Name vs to be announced". The six battle e-mails go to
   the six battles with both leaders announced, in programme order; when a seventh is complete the build stops and
-  asks for a line in `plan()` (state of 23 December 2026: SLAP Lesion and Meniscus Tear are waiting).
+  asks for a line in `plan()` (state of 23 December 2026: Rotator Cuff Lesion and Meniscus Tear are waiting).
 * Fees, deadlines, abstract rules and the venue text are constants in `build_campaigns.py`. The build stops
   with a message when a page no longer says the same (`FACTS`).
 * `schedule.json` stores a fingerprint of every page (or programme block) an e-mail was written from. On the
