@@ -953,15 +953,21 @@ def mail_last_call(date):
 # ------------------------------------------------------------------ the schedule: the general announcement (23 December 2026), then the first and
 #                                                                    third Thursday of the month, 7 January – 21 October 2027
 
+NO_MAIL_YET = {'Rotator Cuff Lesion', 'Meniscus Tear'}
+
+
 def plan(days, all_battles, people):
     # one e-mail for every battle whose team leaders are announced, in the order of the programme; a battle that still
     # says "To be announced" appears in the lists of the other e-mails only. When that changes the build stops here:
     # give the battle its own e-mail (a new line with a free Thursday) or drop a line.
-    announced = [b for b in all_battles if b.announced]
+    # NO_MAIL_YET: battles whose team leaders are announced but that have no date for an e-mail of their own yet – the
+    # organisers choose the Thursday (state of 23 December 2026: both leaders of these two were named that evening).
+    announced = [b for b in all_battles if b.announced and b.topic.title not in NO_MAIL_YET]
     if len(announced) != 6:
         waiting = ', '.join(b.topic.title for b in all_battles if not b.announced) or 'none'
         raise SystemExit(f'programme.html: the plan has six battle e-mails, the programme has {len(announced)} battles with announced team leaders '
-                         f'(of {len(all_battles)}; to be announced: {waiting}) – add or remove battle e-mails in plan()')
+                         f'that should get one (of {len(all_battles)}; to be announced: {waiting}; without a date: {", ".join(sorted(NO_MAIL_YET))}) '
+                         '– add or remove battle e-mails in plan() or change NO_MAIL_YET')
     B = dict(enumerate(announced, 1))
     d = datetime.date
     return [

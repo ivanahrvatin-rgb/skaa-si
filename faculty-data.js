@@ -14,7 +14,7 @@ window.SKAA_FACULTY = [
   {name:"Boštjan Gosnik", team:"ortho", role:"Speaker · Expert jury", photo:"assets/faculty/bostjan-gosnik.jpg", cv:"Biography to follow."},
   {name:"Neil Jain", team:"ortho", role:"Battle · Speaker · Expert jury", photo:"assets/faculty/neil-jain.jpg", cv:"Biography to follow."},
   {name:"Simon Kovač", team:"ortho", role:"Battle · Speaker", photo:"", cv:"Biography and photo to follow."},
-  {name:"Ladislav Kovačič", team:"ortho", role:"Speaker · Expert jury", photo:"assets/faculty/ladislav-kovacic.jpg", cv:"Biography to follow."},
+  {name:"Ladislav Kovačič", team:"ortho", role:"Battle · Speaker · Expert jury", photo:"assets/faculty/ladislav-kovacic.jpg", cv:"Biography to follow."},
   {name:"Guido Marra", team:"ortho", role:"Battle · Speaker · Expert jury", photo:"assets/faculty/guido-marra.jpg", cv:"Biography to follow."},
   {name:"David Martinčič", team:"ortho", role:"Speaker · Expert jury", photo:"assets/faculty/david-martincic.jpg", cv:"Biography to follow."},
   {name:"Àngel Masferrer", team:"ortho", role:"Battle · Speaker · Expert jury", photo:"assets/faculty/angel-masferrer.jpg", cv:"Biography to follow."},
